@@ -7,6 +7,23 @@ describe('Utils', () => {
             expect(isAPIKey('2b58802d-d95a-4715-acd5-b65acaaef470')).toBe(true);
         });
 
+        it('should accept an mku_ key with 32 hex characters and a 6 character checksum', () => {
+            expect(isAPIKey('mku_2b58802dd95a4715acd5b65acaaef4701nJqvq')).toBe(true);
+        });
+
+        it.each([
+            ['an uppercase prefix', 'MKU_2b58802dd95a4715acd5b65acaaef4701nJqvq'],
+            ['uppercase hex in the body', 'mku_2B58802dd95a4715acd5b65acaaef4701nJqvq'],
+            ['a non-hex body character', 'mku_2b58802dd95a4715acd5b65acaaef47g1nJqvq'],
+            ['a short body', 'mku_2b58802dd95a4715acd5b65acaaef4701nJqv'],
+            ['a long checksum', 'mku_2b58802dd95a4715acd5b65acaaef4701nJqvqx'],
+            ['a non-alphanumeric checksum', 'mku_2b58802dd95a4715acd5b65acaaef4701nJqv-'],
+            ['a missing prefix', '2b58802dd95a4715acd5b65acaaef4701nJqvq'],
+            ['a trailing newline', 'mku_2b58802dd95a4715acd5b65acaaef4701nJqvq\n'],
+        ])('should reject an mku_ key with %s', (_label, value) => {
+            expect(isAPIKey(value)).toBe(false);
+        });
+
         it('should reject a JWT-shaped token', () => {
             expect(isAPIKey('eyJhbGciOi.x.y')).toBe(false);
         });
