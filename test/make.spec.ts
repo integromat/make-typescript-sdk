@@ -22,6 +22,15 @@ describe('Make SDK', () => {
         expect(await make.users.me()).toBe(null);
     });
 
+    it('should send a non-key string as Bearer', async () => {
+        const oauthMake = new Make('eyJhbGciOi.x.y', MAKE_ZONE);
+        mockFetch('GET https://make.local/api/v2/users/me', { authUser: null }, req => {
+            expect(req.headers.get('authorization')).toBe('Bearer eyJhbGciOi.x.y');
+        });
+
+        expect(await oauthMake.users.me()).toBe(null);
+    });
+
     it('Should throw error when status code is 400', async () => {
         mockFetch(
             'GET https://make.local/api/v2/users/me',

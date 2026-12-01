@@ -1,7 +1,21 @@
 import { describe, expect, it } from '@jest/globals';
-import { buildUrl, createMakeError } from '../src/utils.js';
+import { buildUrl, createMakeError, isAPIKey } from '../src/utils.js';
 
 describe('Utils', () => {
+    describe('isAPIKey', () => {
+        it('should accept a UUIDv4', () => {
+            expect(isAPIKey('2b58802d-d95a-4715-acd5-b65acaaef470')).toBe(true);
+        });
+
+        it('should reject a JWT-shaped token', () => {
+            expect(isAPIKey('eyJhbGciOi.x.y')).toBe(false);
+        });
+
+        it('should reject an empty string', () => {
+            expect(isAPIKey('')).toBe(false);
+        });
+    });
+
     describe('buildUrl', () => {
         it('Should build URL without parameters', () => {
             expect(buildUrl('https://example.com')).toBe('https://example.com');
