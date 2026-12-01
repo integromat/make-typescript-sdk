@@ -4,6 +4,12 @@ import type { QueryValue, JSONValue } from './types.js';
 const UUIDv4_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 /**
+ * Regular expression to validate the `mku_` prefixed API key format: 32 hex characters followed by a 6 character checksum.
+ * The checksum is verified by the Make API, not by the SDK.
+ */
+const MKU_API_KEY_RE = /^mku_[0-9a-f]{32}[0-9A-Za-z]{6}$/;
+
+/**
  * Check if a value is an object (not null and not an array)
  * @param value Value to check
  * @returns True if the value is an object
@@ -13,12 +19,14 @@ export function isObject(value: unknown): value is object {
 }
 
 /**
- * Determine if a string is in API key format (UUIDv4)
+ * Determine if a string is in API key format: either a UUIDv4 or an `mku_` prefixed key
+ * (`mku_` + 32 lowercase hex characters + 6 alphanumeric checksum characters).
+ * Only the format is checked, the checksum is verified by the Make API.
  * @param value The string to check
- * @returns True if the string matches UUIDv4 format used for API keys
+ * @returns True if the string matches one of the API key formats, which are sent with the `Token` scheme
  */
 export function isAPIKey(value: string): boolean {
-    return UUIDv4_RE.test(value);
+    return UUIDv4_RE.test(value) || MKU_API_KEY_RE.test(value);
 }
 
 /**
