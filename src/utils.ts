@@ -3,6 +3,9 @@ import type { QueryValue, JSONValue } from './types.js';
 /** Regular expression to validate a UUIDv4 string format */
 const UUIDv4_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
+/** Prefix of Make API keys in the `mku_<uuid>` format. Case-sensitive, unlike the UUID that follows it. */
+const MKU_API_KEY_PREFIX = 'mku_';
+
 /**
  * Check if a value is an object (not null and not an array)
  * @param value Value to check
@@ -13,12 +16,14 @@ export function isObject(value: unknown): value is object {
 }
 
 /**
- * Determine if a string is in API key format (UUIDv4)
+ * Determine if a string is in API key format: either a UUIDv4 or an `mku_` prefixed key (`mku_` + UUIDv4).
+ * The prefixed form accepts whatever the bare form accepts, including an uppercase UUID.
  * @param value The string to check
- * @returns True if the string matches UUIDv4 format used for API keys
+ * @returns True if the string matches one of the API key formats, which are sent with the `Token` scheme
  */
 export function isAPIKey(value: string): boolean {
-    return UUIDv4_RE.test(value);
+    const uuid = value.startsWith(MKU_API_KEY_PREFIX) ? value.slice(MKU_API_KEY_PREFIX.length) : value;
+    return UUIDv4_RE.test(uuid);
 }
 
 /**

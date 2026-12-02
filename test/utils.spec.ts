@@ -1,7 +1,41 @@
 import { describe, expect, it } from '@jest/globals';
-import { buildUrl, createMakeError } from '../src/utils.js';
+import { buildUrl, createMakeError, isAPIKey } from '../src/utils.js';
 
 describe('Utils', () => {
+    describe('isAPIKey', () => {
+        it('should accept a UUIDv4', () => {
+            expect(isAPIKey('2b58802d-d95a-4715-acd5-b65acaaef470')).toBe(true);
+        });
+
+        it('should accept an mku_ key followed by a UUIDv4', () => {
+            expect(isAPIKey('mku_2b58802d-d95a-4715-acd5-b65acaaef470')).toBe(true);
+        });
+
+        it('should accept an mku_ key followed by an uppercase UUIDv4', () => {
+            expect(isAPIKey('mku_2B58802D-D95A-4715-ACD5-B65ACAAEF470')).toBe(true);
+        });
+
+        it.each([
+            ['an uppercase prefix', 'MKU_2b58802d-d95a-4715-acd5-b65acaaef470'],
+            ['an undashed 32 hex body', 'mku_2b58802dd95a4715acd5b65acaaef470'],
+            ['the old checksum shape', 'mku_2b58802dd95a4715acd5b65acaaef4701nJqvq'],
+            ['a non-v4 UUID', 'mku_2b58802d-d95a-1715-acd5-b65acaaef470'],
+            ['an extra trailing character', 'mku_2b58802d-d95a-4715-acd5-b65acaaef470a'],
+            ['no UUID', 'mku_'],
+            ['a trailing newline', 'mku_2b58802d-d95a-4715-acd5-b65acaaef470\n'],
+        ])('should reject an mku_ key with %s', (_label, value) => {
+            expect(isAPIKey(value)).toBe(false);
+        });
+
+        it('should reject a JWT-shaped token', () => {
+            expect(isAPIKey('eyJhbGciOi.x.y')).toBe(false);
+        });
+
+        it('should reject an empty string', () => {
+            expect(isAPIKey('')).toBe(false);
+        });
+    });
+
     describe('buildUrl', () => {
         it('Should build URL without parameters', () => {
             expect(buildUrl('https://example.com')).toBe('https://example.com');
