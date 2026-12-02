@@ -7,19 +7,22 @@ describe('Utils', () => {
             expect(isAPIKey('2b58802d-d95a-4715-acd5-b65acaaef470')).toBe(true);
         });
 
-        it('should accept an mku_ key with 32 hex characters and a 6 character checksum', () => {
-            expect(isAPIKey('mku_2b58802dd95a4715acd5b65acaaef4701nJqvq')).toBe(true);
+        it('should accept an mku_ key followed by a UUIDv4', () => {
+            expect(isAPIKey('mku_2b58802d-d95a-4715-acd5-b65acaaef470')).toBe(true);
+        });
+
+        it('should accept an mku_ key followed by an uppercase UUIDv4', () => {
+            expect(isAPIKey('mku_2B58802D-D95A-4715-ACD5-B65ACAAEF470')).toBe(true);
         });
 
         it.each([
-            ['an uppercase prefix', 'MKU_2b58802dd95a4715acd5b65acaaef4701nJqvq'],
-            ['uppercase hex in the body', 'mku_2B58802dd95a4715acd5b65acaaef4701nJqvq'],
-            ['a non-hex body character', 'mku_2b58802dd95a4715acd5b65acaaef47g1nJqvq'],
-            ['a short body', 'mku_2b58802dd95a4715acd5b65acaaef4701nJqv'],
-            ['a long checksum', 'mku_2b58802dd95a4715acd5b65acaaef4701nJqvqx'],
-            ['a non-alphanumeric checksum', 'mku_2b58802dd95a4715acd5b65acaaef4701nJqv-'],
-            ['a missing prefix', '2b58802dd95a4715acd5b65acaaef4701nJqvq'],
-            ['a trailing newline', 'mku_2b58802dd95a4715acd5b65acaaef4701nJqvq\n'],
+            ['an uppercase prefix', 'MKU_2b58802d-d95a-4715-acd5-b65acaaef470'],
+            ['an undashed 32 hex body', 'mku_2b58802dd95a4715acd5b65acaaef470'],
+            ['the old checksum shape', 'mku_2b58802dd95a4715acd5b65acaaef4701nJqvq'],
+            ['a non-v4 UUID', 'mku_2b58802d-d95a-1715-acd5-b65acaaef470'],
+            ['an extra trailing character', 'mku_2b58802d-d95a-4715-acd5-b65acaaef470a'],
+            ['no UUID', 'mku_'],
+            ['a trailing newline', 'mku_2b58802d-d95a-4715-acd5-b65acaaef470\n'],
         ])('should reject an mku_ key with %s', (_label, value) => {
             expect(isAPIKey(value)).toBe(false);
         });

@@ -32,7 +32,7 @@ describe('Make SDK', () => {
     });
 
     it('should send an mku_ API key with the Token scheme', async () => {
-        const mkuKey = 'mku_2b58802dd95a4715acd5b65acaaef4701nJqvq';
+        const mkuKey = 'mku_2b58802d-d95a-4715-acd5-b65acaaef470';
         const mkuMake = new Make(mkuKey, MAKE_ZONE);
         mockFetch('GET https://make.local/api/v2/users/me', { authUser: null }, req => {
             expect(req.headers.get('authorization')).toBe(`Token ${mkuKey}`);
