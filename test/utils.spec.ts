@@ -30,6 +30,7 @@ describe('Utils', () => {
             ['an extra trailing character', 'mku_2b58802d-d95a-4715-acd5-b65acaaef470a'],
             ['no UUID', 'mku_'],
             ['an uppercased checksummed body', 'mku_2B58802DD95A4715ACD5B65ACAAEF4701nJqvq'],
+            ['a non-hex letter in the checksummed body', 'mku_2b58802dd95a4715acd5b65acaaef47g1nJqvq'],
             ['a 5-character checksum', 'mku_2b58802dd95a4715acd5b65acaaef4701nJqv'],
             ['a 7-character checksum', 'mku_2b58802dd95a4715acd5b65acaaef4701nJqvqx'],
             ['a non-base62 checksum character', 'mku_2b58802dd95a4715acd5b65acaaef4701nJq-q'],
