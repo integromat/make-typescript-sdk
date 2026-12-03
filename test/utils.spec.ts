@@ -33,10 +33,17 @@ describe('Utils', () => {
             ['a 5-character checksum', 'mku_2b58802dd95a4715acd5b65acaaef4701nJqv'],
             ['a 7-character checksum', 'mku_2b58802dd95a4715acd5b65acaaef4701nJqvqx'],
             ['a non-base62 checksum character', 'mku_2b58802dd95a4715acd5b65acaaef4701nJq-q'],
+            ['an underscore in the checksum', 'mku_2b58802dd95a4715acd5b65acaaef4701nJq_q'],
             ['a dashed UUID followed by a checksum', 'mku_2b58802d-d95a-4715-acd5-b65acaaef4701nJqvq'],
             ['a trailing newline', 'mku_2b58802d-d95a-4715-acd5-b65acaaef470\n'],
+            ['a trailing newline after the checksummed form', 'mku_2b58802dd95a4715acd5b65acaaef4701nJqvq\n'],
+            ['a leading space before the checksummed form', ' mku_2b58802dd95a4715acd5b65acaaef4701nJqvq'],
         ])('should reject an mku_ key with %s', (_label, value) => {
             expect(isAPIKey(value)).toBe(false);
+        });
+
+        it('should reject a checksummed body without the mku_ prefix', () => {
+            expect(isAPIKey('2b58802dd95a4715acd5b65acaaef4701nJqvq')).toBe(false);
         });
 
         it('should reject a JWT-shaped token', () => {
