@@ -240,6 +240,10 @@ export type {
     RunScenarioOptions,
     ReplayScenarioResponse,
     Scheduling,
+    BlueprintFinding,
+    BlueprintFindingRuleId,
+    BlueprintFindingSeverity,
+    ValidateBlueprintResult,
 } from './endpoints/scenarios.js';
 export type {
     SDKApp,

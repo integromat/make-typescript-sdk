@@ -81,7 +81,7 @@ Use `make.functionsV2` for versioned authoring, Endpoint discovery and durable R
 - **Private Spaces** - Per-user private workspaces within an organization (list, get, update)
 - **Roles** - Built-in and custom roles and their permissions (list, get, permissions)
 - **Custom Roles** - User-defined organization or team roles (create, update, delete)
-- **Scenarios** - Scenario management
+- **Scenarios** - Scenario management, including scanning a blueprint for plain-text secrets
 - **Teams** - Team management and collaboration
 - **Public Templates** - Public template discovery and blueprint export (read-only)
 - **Templates** - A team's own saved templates (create, update, delete, blueprint export)

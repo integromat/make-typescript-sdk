@@ -354,6 +354,56 @@ type DeactivateScenarioResponse = {
 };
 
 /**
+ * How serious a blueprint validation finding is.
+ */
+export type BlueprintFindingSeverity = 'high' | 'medium' | 'low' | 'info';
+
+/**
+ * The rule that produced a blueprint validation finding.
+ */
+export type BlueprintFindingRuleId =
+    | 'secret-in-header'
+    | 'secret-in-query-parameter'
+    | 'secret-in-field'
+    | 'credentials-in-url'
+    | 'known-token-format';
+
+/**
+ * A problem found in a blueprint. A finding names the place and what to do instead,
+ * it never contains the secret value itself.
+ */
+export type BlueprintFinding = {
+    /** The rule that produced the finding */
+    ruleId: BlueprintFindingRuleId;
+    /** How serious the finding is */
+    severity: BlueprintFindingSeverity;
+    /** RFC 6901 JSON Pointer from the blueprint root to the string that holds the secret */
+    pointer: string;
+    /** The module the string sits in. Absent for a string outside any module */
+    moduleId?: number;
+    /** The type of the module the string sits in (e.g. 'http:ActionSendData') */
+    moduleType?: string;
+    /** The header, parameter or field to look for. Never the secret */
+    fieldName?: string;
+    /** What is wrong and why it matters */
+    message: string;
+    /** What to do instead */
+    remediation: string;
+    /** Documentation link */
+    docsUrl?: string;
+};
+
+/**
+ * Result of validating a blueprint for plain-text secrets.
+ */
+export type ValidateBlueprintResult = {
+    /** `valid` unless the blueprint itself is structurally broken. Secret findings never change it */
+    status: 'valid' | 'invalid';
+    /** Most serious first, then in blueprint order. At most 500 are returned */
+    findings: BlueprintFinding[];
+};
+
+/**
  * Class providing methods for working with Make scenarios.
  * Scenarios allow you to create and run automation tasks consisting of a series of modules
  * that indicate how data should be transferred and transformed between apps or services.
@@ -598,5 +648,38 @@ export class Scenarios {
                 body: body,
             })
         ).interface;
+    }
+
+    /**
+     * Validate a scenario blueprint for plain-text secrets (credentials typed straight into module settings).
+     * @param scenarioId The scenario ID. Used to read the stored blueprint when none is sent
+     * @param blueprint The blueprint to scan, as a parsed object (for example the one about to be saved).
+     *   When omitted, the scenario's stored blueprint is scanned.
+     * @returns Promise with the validation result
+     */
+    async validateBlueprint(
+        scenarioId: number,
+        blueprint?: Record<string, JSONValue>,
+    ): Promise<ValidateBlueprintResult> {
+        return await this.#fetch<ValidateBlueprintResult>(`/scenarios/v1/scenarios/${scenarioId}/blueprint/validate`, {
+            method: 'POST',
+            body: blueprint ? { blueprint } : {},
+        });
+    }
+
+    /**
+     * Validate the blueprint of a scenario that was never saved for plain-text secrets.
+     * @param teamId The team the scenario will be saved in
+     * @param blueprint The blueprint to scan, as a parsed object
+     * @returns Promise with the validation result
+     */
+    async validateNewBlueprint(teamId: number, blueprint: Record<string, JSONValue>): Promise<ValidateBlueprintResult> {
+        return await this.#fetch<ValidateBlueprintResult>(
+            `/scenarios/v1/scenarios/teams/${teamId}/blueprint/validate`,
+            {
+                method: 'POST',
+                body: { blueprint },
+            },
+        );
     }
 }

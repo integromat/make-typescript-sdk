@@ -70,7 +70,7 @@ const schedulingInputSchema: JSONSchema = {
 const blueprintInputSchema: JSONSchema = {
     type: 'object',
     description:
-        "Blueprint containing the scenario configuration. Every `module` value must be an existing module identifier verified via app-modules_list — never invent module names.",
+        'Blueprint containing the scenario configuration. Every `module` value must be an existing module identifier verified via app-modules_list — never invent module names.',
     properties: {
         name: { type: 'string', description: 'Name of the scenario' },
         flow: {
@@ -582,6 +582,79 @@ export const tools: MakeTool[] = [
             },
         ) => {
             return await make.scenarios.setInterface(args.scenarioId, { interface: args.interface });
+        },
+    },
+    {
+        name: 'scenarios_validate-blueprint',
+        title: 'Validate scenario blueprint for secrets',
+        description:
+            "Scan a blueprint for plain-text secrets typed straight into module settings: credentials in headers, query parameters and fields, user:password@ in URLs, and values in known token formats. Mappings ({{...}}) are not findings. Send the blueprint you are about to save in `blueprint`; when omitted, the scenario's stored blueprint is scanned. Each finding gives a JSON Pointer, the module and field, and what to use instead (a connection or a key). Findings never contain the secret itself. This is a secrets check only, not a structural check of the blueprint. For a scenario that was never saved use scenarios_validate-new-blueprint.",
+        category: 'scenarios',
+        scope: 'scenarios:write',
+        scopeId: 'scenarioId',
+        identifier: 'scenarioId',
+        resourceId: 'scenarioId',
+        annotations: {
+            readOnlyHint: true,
+            destructiveHint: false,
+            idempotentHint: true,
+            openWorldHint: false,
+        },
+        inputSchema: {
+            type: 'object',
+            properties: {
+                scenarioId: { type: 'number', description: 'The scenario ID' },
+                blueprint: {
+                    type: 'object',
+                    description:
+                        "The blueprint to scan, as a JSON object (not a string). Omit to scan the scenario's stored blueprint.",
+                },
+            },
+            required: ['scenarioId'],
+        },
+        examples: [{ scenarioId: 925 }],
+        execute: async (make: Make, args: { scenarioId: number; blueprint?: Record<string, JSONValue> }) => {
+            return await make.scenarios.validateBlueprint(args.scenarioId, args.blueprint);
+        },
+    },
+    {
+        name: 'scenarios_validate-new-blueprint',
+        title: 'Validate new scenario blueprint for secrets',
+        description:
+            'Scan the blueprint of a scenario that was never saved for plain-text secrets (credentials in headers, query parameters and fields, user:password@ in URLs, values in known token formats). Use it before scenarios_create. Mappings ({{...}}) are not findings. Findings never contain the secret itself. This is a secrets check only, not a structural check of the blueprint.',
+        category: 'scenarios',
+        scope: 'scenarios:write',
+        scopeId: 'teamId',
+        identifier: 'teamId',
+        annotations: {
+            readOnlyHint: true,
+            destructiveHint: false,
+            idempotentHint: true,
+            openWorldHint: false,
+        },
+        inputSchema: {
+            type: 'object',
+            properties: {
+                teamId: { type: 'number', description: 'The team the scenario will be saved in' },
+                blueprint: {
+                    type: 'object',
+                    description: 'The blueprint to scan, as a JSON object (not a string)',
+                },
+            },
+            required: ['teamId', 'blueprint'],
+        },
+        examples: [
+            {
+                teamId: 18,
+                blueprint: {
+                    flow: [
+                        { id: 1, module: 'http:ActionSendData', version: 3, mapper: { url: 'https://example.com' } },
+                    ],
+                },
+            },
+        ],
+        execute: async (make: Make, args: { teamId: number; blueprint: Record<string, JSONValue> }) => {
+            return await make.scenarios.validateNewBlueprint(args.teamId, args.blueprint);
         },
     },
 ];
