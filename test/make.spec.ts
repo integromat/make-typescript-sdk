@@ -41,6 +41,16 @@ describe('Make SDK', () => {
         expect(await mkuMake.users.me()).toBe(null);
     });
 
+    it('should send a checksummed mku_ API key with the Token scheme', async () => {
+        const checksummedKey = 'mku_2b58802dd95a4715acd5b65acaaef4701nJqvq';
+        const checksummedMake = new Make(checksummedKey, MAKE_ZONE);
+        mockFetch('GET https://make.local/api/v2/users/me', { authUser: null }, req => {
+            expect(req.headers.get('authorization')).toBe(`Token ${checksummedKey}`);
+        });
+
+        expect(await checksummedMake.users.me()).toBe(null);
+    });
+
     it('Should throw error when status code is 400', async () => {
         mockFetch(
             'GET https://make.local/api/v2/users/me',
