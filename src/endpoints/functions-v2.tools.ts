@@ -44,7 +44,7 @@ const content: JSONSchema = {
     description:
         'TypeScript source with locally declared Input and Output types, Connections and Endpoints. Source calls declared Endpoints by app/version/name and uses declared connection labels.',
     properties: {
-        source: { type: 'string', description: 'Complete TypeScript Function source. Type main(input: Input): Promise<Output>; add leading /** description */ field comments. Schemas are generated; nullable unions preserve null.' },
+        source: { type: 'string', description: 'Complete erasable TypeScript. Define export default async function main(input: Input): Promise<Output> with local types or interfaces. Leading /** description */ or // comments describe fields. Helpers, callbacks and ordinary control flow are supported; no STS labels are required. Imports and dynamic code loading are unavailable. Schemas are generated and nullable unions preserve null.' },
         inputSchema: schema,
         outputSchema: schema,
         connections: {
