@@ -30,7 +30,8 @@ const schema: JSONSchema = {
     type: 'object',
     properties: {},
     additionalProperties: true,
-    description: 'Optional compatibility assertion. Omit: the server generates this contract from main\'s types and leading /** description */ comments. If supplied, it must exactly match the generated schema.',
+    description:
+        "Optional compatibility assertion. Omit: the server generates this contract from main's types and leading /** description */ comments. If supplied, it must exactly match the generated schema.",
 };
 const endpointIdentity = {
     appName: { type: 'string', minLength: 1, maxLength: 256 },
@@ -44,7 +45,11 @@ const content: JSONSchema = {
     description:
         'TypeScript source with locally declared Input and Output types, Connections and Endpoints. Source calls declared Endpoints by app/version/name and uses declared connection labels.',
     properties: {
-        source: { type: 'string', description: 'Complete erasable TypeScript. Define export default async function main(input: Input): Promise<Output> with local types or interfaces. Leading /** description */ or // comments describe fields. Helpers, callbacks and ordinary control flow are supported; no STS labels are required. Imports and dynamic code loading are unavailable. Schemas are generated and nullable unions preserve null.' },
+        source: {
+            type: 'string',
+            description:
+                'Complete erasable TypeScript. Define export default async function main(input: Input): Promise<Output> with local types or interfaces. Leading /** description */ or // comments describe fields. Helpers, callbacks and ordinary control flow are supported; no STS labels are required. Imports and dynamic code loading are unavailable. Schemas are generated and nullable unions preserve null.',
+        },
         inputSchema: schema,
         outputSchema: schema,
         connections: {
@@ -450,7 +455,7 @@ export const tools: MakeTool[] = [
                 content: {
                     source: 'interface Input { /** Message to echo. */ message: string } type Output = Input; export default async function main(input: Input): Promise<Output> { return input; }',
                 },
-                data: { value: false },
+                data: { message: 'Hello' },
             },
         ],
         execute: async (
