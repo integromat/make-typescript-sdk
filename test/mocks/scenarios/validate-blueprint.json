@@ -1,0 +1,18 @@
+{
+    "status": "valid",
+    "referenceChecks": "performed",
+    "findings": [
+        {
+            "category": "secret",
+            "ruleId": "secret-in-header",
+            "severity": "high",
+            "pointer": "/flow/0/mapper/headers/0/value",
+            "moduleId": 7,
+            "moduleType": "http:ActionSendData",
+            "fieldName": "Authorization",
+            "message": "The Authorization header holds a plain-text credential.",
+            "remediation": "Store the credential in a connection or a keychain entry and map it.",
+            "docsUrl": "https://help.make.com/"
+        }
+    ]
+}
