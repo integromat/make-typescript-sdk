@@ -355,51 +355,111 @@ type DeactivateScenarioResponse = {
 
 /**
  * How serious a blueprint validation finding is.
+ * Structure, reference, and entitlement findings are always `high`; `info` is reserved.
  */
 export type BlueprintFindingSeverity = 'high' | 'medium' | 'low' | 'info';
 
 /**
- * The rule that produced a blueprint validation finding.
+ * Kind of blueprint validation finding.
+ * `secret` findings are plain-text credential warnings and never make `status` `invalid`.
+ * `structure`, `reference`, and `entitlement` findings make `status` `invalid`.
+ * New categories may be added over time.
+ */
+export type BlueprintFindingCategory = 'secret' | 'structure' | 'reference' | 'entitlement' | (string & {});
+
+/**
+ * Identifier of the rule that produced a blueprint validation finding.
+ * New rules may be added over time.
  */
 export type BlueprintFindingRuleId =
     | 'secret-in-header'
     | 'secret-in-query-parameter'
     | 'secret-in-field'
     | 'credentials-in-url'
-    | 'known-token-format';
+    | 'known-token-format'
+    | 'blueprint-too-large'
+    | 'blueprint-malformed'
+    | 'module-id-missing'
+    | 'module-id-invalid'
+    | 'module-id-duplicate'
+    | 'if-else-branch-type-missing'
+    | 'if-else-branch-type-invalid'
+    | 'if-else-else-has-conditions'
+    | 'if-else-multiple-else'
+    | 'merge-missing-after-if-else'
+    | 'merge-not-adjacent'
+    | 'merge-output-count-mismatch'
+    | 'merge-filter-count-mismatch'
+    | 'merge-without-merged-branches'
+    | 'merge-without-if-else'
+    | 'merge-output-mappings-empty'
+    | 'reference-value-invalid'
+    | 'personal-connection-not-allowed'
+    | 'device-scope-missing'
+    | 'module-not-found'
+    | 'connection-not-found'
+    | 'connection-not-usable'
+    | 'key-not-found'
+    | 'device-not-found'
+    | 'hook-not-found'
+    | 'hook-not-webhook'
+    | 'hook-already-assigned'
+    | 'device-already-assigned'
+    | 'udt-not-found'
+    | 'datastore-not-found'
+    | 'scenario-not-found'
+    | 'variable-not-defined'
+    | 'slots-over-license'
+    | (string & {});
 
 /**
- * A problem found in a blueprint. A finding names the place and what to do instead,
- * it never contains the secret value itself.
+ * Whether team-scoped reference checks ran to completion during blueprint validation.
+ */
+export type BlueprintReferenceChecks = 'performed' | 'skipped' | 'failed' | 'partial';
+
+/**
+ * A problem found in a blueprint. A finding names the place and what to do instead;
+ * it never contains a secret value itself.
  */
 export type BlueprintFinding = {
+    /** Kind of finding (`secret`, `structure`, `reference`, `entitlement`, or a future category) */
+    category: BlueprintFindingCategory;
     /** The rule that produced the finding */
     ruleId: BlueprintFindingRuleId;
     /** How serious the finding is */
     severity: BlueprintFindingSeverity;
-    /** RFC 6901 JSON Pointer from the blueprint root to the string that holds the secret */
+    /** RFC 6901 JSON Pointer from the blueprint root to the offending value or module */
     pointer: string;
-    /** The module the string sits in. Absent for a string outside any module */
+    /** The module the finding sits in. Absent for a finding outside any module */
     moduleId?: number;
-    /** The type of the module the string sits in (e.g. 'http:ActionSendData') */
+    /** The type of the module the finding sits in (e.g. 'http:ActionSendData') */
     moduleType?: string;
-    /** The header, parameter or field to look for. Never the secret */
-    fieldName?: string;
+    /** The header, parameter, or field key name to look for. Never contains a secret value */
+    fieldName: string;
     /** What is wrong and why it matters */
     message: string;
     /** What to do instead */
     remediation: string;
     /** Documentation link */
-    docsUrl?: string;
+    docsUrl: string;
 };
 
 /**
- * Result of validating a blueprint for plain-text secrets.
+ * Result of validating a scenario blueprint before saving.
  */
 export type ValidateBlueprintResult = {
-    /** `valid` unless the blueprint itself is structurally broken. Secret findings never change it */
-    status: 'valid' | 'invalid';
-    /** Most serious first, then in blueprint order. At most 500 are returned */
+    /**
+     * `invalid` when any non-`secret` finding is present; `valid` when no non-`secret` finding
+     * was found and `referenceChecks` is `performed` (even if `secret` warnings were found);
+     * `incomplete` when no non-`secret` finding was found but `referenceChecks` is `failed` or `partial`.
+     */
+    status: 'valid' | 'invalid' | 'incomplete';
+    /** Whether team-scoped reference checks ran to completion */
+    referenceChecks: BlueprintReferenceChecks;
+    /**
+     * Structure, reference, and entitlement findings first, then secret warnings —
+     * highest severity first, then in blueprint order. At most 500 of each kind are returned.
+     */
     findings: BlueprintFinding[];
 };
 
@@ -651,10 +711,11 @@ export class Scenarios {
     }
 
     /**
-     * Validate a scenario blueprint for plain-text secrets (credentials typed straight into module settings).
+     * Validate a scenario blueprint before saving (structure, team-scoped references,
+     * entitlements, and plain-text secret scan).
      * @param scenarioId The scenario ID. Used to read the stored blueprint when none is sent
-     * @param blueprint The blueprint to scan, as a parsed object (for example the one about to be saved).
-     *   When omitted, the scenario's stored blueprint is scanned.
+     * @param blueprint The blueprint to validate, as a parsed object (for example the one about to be saved).
+     *   When omitted, the scenario's stored blueprint is validated.
      * @returns Promise with the validation result
      */
     async validateBlueprint(
@@ -668,9 +729,10 @@ export class Scenarios {
     }
 
     /**
-     * Validate the blueprint of a scenario that was never saved for plain-text secrets.
+     * Validate the blueprint of a scenario that was never saved (structure, team-scoped
+     * references, entitlements, and plain-text secret scan).
      * @param teamId The team the scenario will be saved in
-     * @param blueprint The blueprint to scan, as a parsed object
+     * @param blueprint The blueprint to validate, as a parsed object
      * @returns Promise with the validation result
      */
     async validateNewBlueprint(teamId: number, blueprint: Record<string, JSONValue>): Promise<ValidateBlueprintResult> {

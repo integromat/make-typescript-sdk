@@ -586,9 +586,9 @@ export const tools: MakeTool[] = [
     },
     {
         name: 'scenarios_validate-blueprint',
-        title: 'Validate scenario blueprint for secrets',
+        title: 'Validate scenario blueprint',
         description:
-            "Scan a blueprint for plain-text secrets typed straight into module settings: credentials in headers, query parameters and fields, user:password@ in URLs, and values in known token formats. Mappings ({{...}}) are not findings. Send the blueprint you are about to save in `blueprint`; when omitted, the scenario's stored blueprint is scanned. Each finding gives a JSON Pointer, the module and field, and what to use instead (a connection or a key). Findings never contain the secret itself. This is a secrets check only, not a structural check of the blueprint. For a scenario that was never saved use scenarios_validate-new-blueprint.",
+            "Validate a scenario blueprint before saving. Runs structure, team-scoped reference, and entitlement checks (malformed structure, duplicate or invalid module IDs, invalid If/Else or Merge layouts, missing or unusable modules/connections/keys/devices/webhooks/UDTs/data stores/scenarios/variables, plan limits) and scans module settings for plain-text secrets (headers, query parameters, fields, user:password@ in URLs, known token formats; mappings {{...}} are not findings). Returns status (`valid`, `invalid`, or `incomplete`), `referenceChecks` (`performed`, `skipped`, `failed`, or `partial`), and findings with a JSON Pointer, module, fieldName (never a secret value), and remediation. Secret findings are warnings and never make status `invalid`. Send the blueprint you are about to save in `blueprint`; when omitted, the scenario's stored blueprint is validated. For a scenario that was never saved use scenarios_validate-new-blueprint.",
         category: 'scenarios',
         scope: 'scenarios:write',
         scopeId: 'scenarioId',
@@ -607,7 +607,7 @@ export const tools: MakeTool[] = [
                 blueprint: {
                     type: 'object',
                     description:
-                        "The blueprint to scan, as a JSON object (not a string). Omit to scan the scenario's stored blueprint.",
+                        "The blueprint to validate, as a JSON object (not a string). Omit to validate the scenario's stored blueprint.",
                 },
             },
             required: ['scenarioId'],
@@ -619,9 +619,9 @@ export const tools: MakeTool[] = [
     },
     {
         name: 'scenarios_validate-new-blueprint',
-        title: 'Validate new scenario blueprint for secrets',
+        title: 'Validate new scenario blueprint',
         description:
-            'Scan the blueprint of a scenario that was never saved for plain-text secrets (credentials in headers, query parameters and fields, user:password@ in URLs, values in known token formats). Use it before scenarios_create. Mappings ({{...}}) are not findings. Findings never contain the secret itself. This is a secrets check only, not a structural check of the blueprint.',
+            'Validate the blueprint of a scenario that was never saved before calling scenarios_create. Runs structure, team-scoped reference, and entitlement checks (malformed structure, duplicate or invalid module IDs, invalid If/Else or Merge layouts, missing or unusable modules/connections/keys/devices/webhooks/UDTs/data stores/scenarios/variables, plan limits) and scans module settings for plain-text secrets (headers, query parameters, fields, user:password@ in URLs, known token formats; mappings {{...}} are not findings). Returns status (`valid`, `invalid`, or `incomplete`), `referenceChecks` (`performed`, `skipped`, `failed`, or `partial`), and findings with a JSON Pointer, module, fieldName (never a secret value), and remediation. Secret findings are warnings and never make status `invalid`.',
         category: 'scenarios',
         scope: 'scenarios:write',
         scopeId: 'teamId',
@@ -638,7 +638,7 @@ export const tools: MakeTool[] = [
                 teamId: { type: 'number', description: 'The team the scenario will be saved in' },
                 blueprint: {
                     type: 'object',
-                    description: 'The blueprint to scan, as a JSON object (not a string)',
+                    description: 'The blueprint to validate, as a JSON object (not a string)',
                 },
             },
             required: ['teamId', 'blueprint'],

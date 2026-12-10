@@ -241,8 +241,10 @@ export type {
     ReplayScenarioResponse,
     Scheduling,
     BlueprintFinding,
+    BlueprintFindingCategory,
     BlueprintFindingRuleId,
     BlueprintFindingSeverity,
+    BlueprintReferenceChecks,
     ValidateBlueprintResult,
 } from './endpoints/scenarios.js';
 export type {

@@ -1,7 +1,9 @@
 {
     "status": "valid",
+    "referenceChecks": "performed",
     "findings": [
         {
+            "category": "secret",
             "ruleId": "secret-in-header",
             "severity": "high",
             "pointer": "/flow/0/mapper/headers/0/value",
