@@ -1,6 +1,9 @@
 import type { Make } from '../../make.js';
 import type { MakeTool } from '../../tools.js';
 
+/** The Make API's `:app`, `:connection` and `:webhook` route parameters of the SDK app routes. */
+const APP_NAME_PATTERN = '^[a-z][0-9a-z-]+[0-9a-z]$';
+
 export const tools: MakeTool[] = [
     {
         name: 'sdk-webhooks_list',
@@ -18,7 +21,7 @@ export const tools: MakeTool[] = [
         inputSchema: {
             type: 'object',
             properties: {
-                appName: { type: 'string', description: 'The name of the app' },
+                appName: { type: 'string', pattern: APP_NAME_PATTERN, description: 'The name of the app' },
             },
             required: ['appName'],
         },
@@ -43,7 +46,7 @@ export const tools: MakeTool[] = [
         inputSchema: {
             type: 'object',
             properties: {
-                webhookName: { type: 'string', description: 'The name of the webhook' },
+                webhookName: { type: 'string', pattern: APP_NAME_PATTERN, description: 'The name of the webhook' },
             },
             required: ['webhookName'],
         },
@@ -69,7 +72,7 @@ export const tools: MakeTool[] = [
         inputSchema: {
             type: 'object',
             properties: {
-                appName: { type: 'string', description: 'The name of the app' },
+                appName: { type: 'string', pattern: APP_NAME_PATTERN, description: 'The name of the app' },
                 type: { type: 'string', description: 'The type of the webhook' },
                 label: { type: 'string', description: 'The label of the webhook visible in the scenario builder' },
             },
@@ -98,7 +101,7 @@ export const tools: MakeTool[] = [
         inputSchema: {
             type: 'object',
             properties: {
-                webhookName: { type: 'string', description: 'The name of the webhook' },
+                webhookName: { type: 'string', pattern: APP_NAME_PATTERN, description: 'The name of the webhook' },
                 label: { type: 'string', description: 'The label of the webhook visible in the scenario builder' },
             },
             required: ['webhookName'],
@@ -125,7 +128,7 @@ export const tools: MakeTool[] = [
         inputSchema: {
             type: 'object',
             properties: {
-                webhookName: { type: 'string', description: 'The name of the webhook' },
+                webhookName: { type: 'string', pattern: APP_NAME_PATTERN, description: 'The name of the webhook' },
             },
             required: ['webhookName'],
         },
@@ -151,7 +154,7 @@ export const tools: MakeTool[] = [
         inputSchema: {
             type: 'object',
             properties: {
-                webhookName: { type: 'string', description: 'The name of the webhook' },
+                webhookName: { type: 'string', pattern: APP_NAME_PATTERN, description: 'The name of the webhook' },
                 section: {
                     type: 'string',
                     enum: ['api', 'parameters', 'attach', 'detach', 'scope'],
@@ -188,7 +191,7 @@ export const tools: MakeTool[] = [
         inputSchema: {
             type: 'object',
             properties: {
-                webhookName: { type: 'string', description: 'The name of the webhook' },
+                webhookName: { type: 'string', pattern: APP_NAME_PATTERN, description: 'The name of the webhook' },
                 section: {
                     type: 'string',
                     enum: ['api', 'parameters', 'attach', 'detach', 'scope'],

@@ -2,6 +2,9 @@ import type { Make } from '../../make.js';
 import type { JSONValue } from '../../types.js';
 import type { MakeTool } from '../../tools.js';
 
+/** The Make API's `:app`, `:connection` and `:webhook` route parameters of the SDK app routes. */
+const APP_NAME_PATTERN = '^[a-z][0-9a-z-]+[0-9a-z]$';
+
 export const tools: MakeTool[] = [
     {
         name: 'sdk-connections_list',
@@ -19,7 +22,7 @@ export const tools: MakeTool[] = [
         inputSchema: {
             type: 'object',
             properties: {
-                appName: { type: 'string', description: 'The name of the app' },
+                appName: { type: 'string', pattern: APP_NAME_PATTERN, description: 'The name of the app' },
             },
             required: ['appName'],
         },
@@ -44,7 +47,11 @@ export const tools: MakeTool[] = [
         inputSchema: {
             type: 'object',
             properties: {
-                connectionName: { type: 'string', description: 'The name of the connection' },
+                connectionName: {
+                    type: 'string',
+                    pattern: APP_NAME_PATTERN,
+                    description: 'The name of the connection',
+                },
             },
             required: ['connectionName'],
         },
@@ -70,7 +77,7 @@ export const tools: MakeTool[] = [
         inputSchema: {
             type: 'object',
             properties: {
-                appName: { type: 'string', description: 'The name of the app' },
+                appName: { type: 'string', pattern: APP_NAME_PATTERN, description: 'The name of the app' },
                 type: { type: 'string', description: 'The type of the connection' },
                 label: { type: 'string', description: 'The label of the connection visible in the scenario builder' },
             },
@@ -99,7 +106,11 @@ export const tools: MakeTool[] = [
         inputSchema: {
             type: 'object',
             properties: {
-                connectionName: { type: 'string', description: 'The name of the connection' },
+                connectionName: {
+                    type: 'string',
+                    pattern: APP_NAME_PATTERN,
+                    description: 'The name of the connection',
+                },
                 label: { type: 'string', description: 'The label of the connection visible in the scenario builder' },
             },
             required: ['connectionName'],
@@ -126,7 +137,11 @@ export const tools: MakeTool[] = [
         inputSchema: {
             type: 'object',
             properties: {
-                connectionName: { type: 'string', description: 'The name of the connection' },
+                connectionName: {
+                    type: 'string',
+                    pattern: APP_NAME_PATTERN,
+                    description: 'The name of the connection',
+                },
             },
             required: ['connectionName'],
         },
@@ -152,7 +167,11 @@ export const tools: MakeTool[] = [
         inputSchema: {
             type: 'object',
             properties: {
-                connectionName: { type: 'string', description: 'The name of the connection' },
+                connectionName: {
+                    type: 'string',
+                    pattern: APP_NAME_PATTERN,
+                    description: 'The name of the connection',
+                },
                 section: {
                     type: 'string',
                     enum: ['api', 'parameters', 'scopes', 'scope', 'install', 'installSpec'],
@@ -189,7 +208,11 @@ export const tools: MakeTool[] = [
         inputSchema: {
             type: 'object',
             properties: {
-                connectionName: { type: 'string', description: 'The name of the connection' },
+                connectionName: {
+                    type: 'string',
+                    pattern: APP_NAME_PATTERN,
+                    description: 'The name of the connection',
+                },
                 section: {
                     type: 'string',
                     enum: ['api', 'parameters', 'scopes', 'scope', 'install', 'installSpec'],
@@ -234,7 +257,11 @@ export const tools: MakeTool[] = [
         inputSchema: {
             type: 'object',
             properties: {
-                connectionName: { type: 'string', description: 'The name of the connection' },
+                connectionName: {
+                    type: 'string',
+                    pattern: APP_NAME_PATTERN,
+                    description: 'The name of the connection',
+                },
             },
             required: ['connectionName'],
         },
@@ -260,7 +287,11 @@ export const tools: MakeTool[] = [
         inputSchema: {
             type: 'object',
             properties: {
-                connectionName: { type: 'string', description: 'The name of the connection' },
+                connectionName: {
+                    type: 'string',
+                    pattern: APP_NAME_PATTERN,
+                    description: 'The name of the connection',
+                },
                 common: { type: 'object', description: 'The common data to set' },
             },
             required: ['connectionName', 'common'],
