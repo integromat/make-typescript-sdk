@@ -2,6 +2,9 @@ import type { Make } from '../make.js';
 import type { JSONValue } from '../types.js';
 import type { MakeTool } from '../tools.js';
 
+/** A dashed UUID, as the Make API routes it. */
+const UUID_PATTERN = '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$';
+
 export const tools: MakeTool[] = [
     {
         name: 'connected-system_list',
@@ -53,7 +56,7 @@ export const tools: MakeTool[] = [
             type: 'object',
             properties: {
                 organizationId: { type: 'number', description: 'The organization ID' },
-                connectedSystemId: { type: 'string', description: 'The connected system UUID' },
+                connectedSystemId: { type: 'string', pattern: UUID_PATTERN, description: 'The connected system UUID' },
             },
             required: ['organizationId', 'connectedSystemId'],
         },
@@ -142,7 +145,7 @@ export const tools: MakeTool[] = [
             type: 'object',
             properties: {
                 organizationId: { type: 'number', description: 'The organization ID' },
-                connectedSystemId: { type: 'string', description: 'The connected system UUID' },
+                connectedSystemId: { type: 'string', pattern: UUID_PATTERN, description: 'The connected system UUID' },
                 name: { type: 'string', description: 'New display name' },
                 agentId: { type: 'string', description: 'Move to a different on-prem agent' },
                 appName: { type: 'string', description: 'Change the app slug' },
@@ -199,7 +202,7 @@ export const tools: MakeTool[] = [
             type: 'object',
             properties: {
                 organizationId: { type: 'number', description: 'The organization ID' },
-                connectedSystemId: { type: 'string', description: 'The connected system UUID' },
+                connectedSystemId: { type: 'string', pattern: UUID_PATTERN, description: 'The connected system UUID' },
             },
             required: ['organizationId', 'connectedSystemId'],
         },

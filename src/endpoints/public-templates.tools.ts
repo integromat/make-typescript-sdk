@@ -1,5 +1,8 @@
 import type { Make } from '../make.js';
 
+/** Public template slug: starts with the template's numeric ID and stays one path segment. */
+const TEMPLATE_URL_PATTERN = String.raw`^[0-9][^/\\?#%\x00-\x20\x7f]*$`;
+
 export const tools = [
     {
         name: 'public-templates_list',
@@ -55,6 +58,7 @@ export const tools = [
             properties: {
                 templateUrl: {
                     type: 'string',
+                    pattern: TEMPLATE_URL_PATTERN,
                     description:
                         'The URL slug of the public template (e.g. "12289-add-webhook-data-to-a-google-sheet")',
                 },
@@ -86,6 +90,7 @@ export const tools = [
             properties: {
                 templateUrl: {
                     type: 'string',
+                    pattern: TEMPLATE_URL_PATTERN,
                     description:
                         'The URL slug of the public template (e.g. "12289-add-webhook-data-to-a-google-sheet")',
                 },
