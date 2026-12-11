@@ -19,7 +19,12 @@ const identifier: JSONSchema = {
 };
 const teamId: JSONSchema = { ...identifier, description: 'Team ID from environment discovery or the Teams API.' };
 const functionId: JSONSchema = { ...identifier, description: 'Functions v2 ID; not a legacy custom Function ID.' };
-const runId: JSONSchema = { type: 'string', format: 'uuid', description: 'Run ID returned by Functions v2 execution.' };
+const runId: JSONSchema = {
+    type: 'string',
+    format: 'uuid',
+    pattern: '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
+    description: 'Run ID returned by Functions v2 execution.',
+};
 const etag: JSONSchema = {
     type: 'string',
     minLength: 1,
