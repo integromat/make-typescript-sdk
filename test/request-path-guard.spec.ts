@@ -1,5 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 import { Make } from '../src/make.js';
+import { assertSafeRequestPath } from '../src/utils.js';
 import { mockFetch } from './test.utils.js';
 
 const MAKE_API_KEY = 'api-key';
@@ -66,4 +67,32 @@ describe('Request path guard', () => {
 
         await expect(make.credentialRequests.getDetail('...')).resolves.toStrictEqual({});
     });
+
+    it('refuses a leading space passed to assertSafeRequestPath directly', () => {
+        expect(() => assertSafeRequestPath(' /scenarios/1')).toThrow(TypeError);
+    });
+
+    it('still refuses a dot-segment when a subclass overrides prepareURL', async () => {
+        class SubMake extends Make {
+            protected override prepareURL(url: string): string {
+                return `https://${MAKE_ZONE}/api/v2${url}`;
+            }
+        }
+        fetchMock.resetMocks();
+
+        await expect(new SubMake(MAKE_API_KEY, MAKE_ZONE).credentialRequests.getDetail('..')).rejects.toThrow(
+            TypeError,
+        );
+        expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it.each(['1/../x', '1?teamId=2'])(
+        'refuses a bad functionsV2.runs.create functionId %j with TypeError, not FunctionV2ExecutionUncertainError',
+        async badId => {
+            fetchMock.resetMocks();
+
+            await expect(make.functionsV2.runs.create(badId as unknown as number, {})).rejects.toThrow(TypeError);
+            expect(fetchMock).not.toHaveBeenCalled();
+        },
+    );
 });

@@ -743,7 +743,7 @@ Before completing tool definitions:
 - [ ] Descriptions are clear and helpful
 - [ ] All public SDK methods are covered
 - [ ] New file is registered in `src/tools.ts` (the aggregator consumed by both `./tools` and `./mcp` exports)
-- [ ] Every string input that ends up in a request path has a `pattern` that keeps it to the route's format (enforced by `test/tool-request-paths.spec.ts`; keep patterns identical to make-mcp-server-host's where it constrains the same input)
+- [ ] Every string input that ends up in a request path has a `pattern` that keeps it to the route's format (enforced by `test/tool-request-paths.spec.ts`)
 
 ### Common Tool Definition Mistakes to Avoid
 

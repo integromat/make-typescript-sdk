@@ -64,10 +64,11 @@ const UUID_DASHES_OPTIONAL = '^[0-9a-fA-F]{8}-?[0-9a-fA-F]{4}-?[0-9a-fA-F]{4}-?[
 const TEMPLATE_URL = String.raw`^[0-9][^/\\?#%\x00-\x20\x7f]*$`;
 
 /**
- * make-mcp-server-host adds these very patterns to these inputs itself (`PATH_INPUT_PATTERNS`), and refuses to start
- * when an input it constrains carries a different pattern here. Change one only together with the host.
+ * Pinned patterns for the non-SDK tool path inputs that make-mcp-server-host originally constrained in #749
+ * (before dropping its duplicate `PATH_INPUT_PATTERNS` table on 1.22.0). Keep these exact so no future change
+ * weakens a path-input pattern silently.
  */
-const HOST_PATTERNS: Record<string, Record<string, string>> = {
+const PINNED_PATH_PATTERNS: Record<string, Record<string, string>> = {
     'executions_list-for-incomp-exec': { incompleteExecutionId: UUID_DASHES_OPTIONAL },
     'executions_get-for-incomp-exec': {
         incompleteExecutionId: UUID_DASHES_OPTIONAL,
@@ -197,8 +198,8 @@ describe('Tool inputs that end up in a request path', () => {
         expect(mismatches).toStrictEqual([]);
     });
 
-    it('use the same patterns as make-mcp-server-host where it constrains the input too', () => {
-        for (const [toolName, patterns] of Object.entries(HOST_PATTERNS)) {
+    it('keeps the pinned path-input patterns intact', () => {
+        for (const [toolName, patterns] of Object.entries(PINNED_PATH_PATTERNS)) {
             const properties = MakeTools.find(tool => tool.name === toolName)?.inputSchema.properties;
             for (const [key, pattern] of Object.entries(patterns)) {
                 expect({ input: `${toolName}.${key}`, pattern: properties?.[key]?.pattern }).toStrictEqual({
@@ -237,11 +238,21 @@ describe('Tool inputs that end up in a request path', () => {
         ['functions_v2_get', { functionId: '42/versions' }],
         ['credential-requests_list-app-modules-with-creds', { appName: 'slack', appVersion: '1/injected' }],
         ['sdk-apps_get-section', { name: 'my-app', version: 1, section: 'access' }],
+        ['credential-requests_get', { requestId: ['cr_AbC-123'] }],
+        ['credential-requests_get', { requestId: null }],
+        ['credential-requests_get', { requestId: true }],
+        ['credential-requests_get', { requestId: 123 }],
+        ['audit-logs_get', { organizationId: null, uuid: 'c37c7292-35cd-4dc4-9113-21b23beaea7d' }],
+        ['public-templates_get', { templateUrl: null }],
+        ['sdk-apps_get-section', { name: 'my-app', version: 1, section: ['base'] }],
+        ['credential-requests_list-app-modules-with-creds', { appName: 'slack', appVersion: ['latest'] }],
+        ['audit-logs_list', { organizationId: Number.NaN }],
+        ['audit-logs_list', { organizationId: Number.POSITIVE_INFINITY }],
     ])('%s refuses %j before sending any request, even without schema validation', async (toolName, args) => {
         const tool = MakeTools.find(entry => entry.name === toolName);
         const make = new RecordingMake('api-key', 'make.local');
 
-        await expect(tool?.execute(make, args)).rejects.toThrow(/does not match its input schema/);
+        await expect(tool?.execute(make, args as never)).rejects.toThrow(/does not match its input schema/);
         expect(make.paths).toStrictEqual([]);
     });
 
@@ -264,7 +275,15 @@ describe('Tool inputs that end up in a request path', () => {
             { appName: 'slack', appVersion: 'latest' },
             '/api/v2/credential-requests/apps/slack/latest/modules-with-credentials',
         ],
+        [
+            'credential-requests_list-app-modules-with-creds',
+            { appName: 'app#my-app', appVersion: 'latest' },
+            '/api/v2/credential-requests/apps/app%23my-app/latest/modules-with-credentials',
+        ],
         ['audit-logs_get-filters', { organizationId: 3 }, '/api/v2/audit-logs/v2/organization/3/filters'],
+        // Explicit `null` still passes for nullable union inputs (oneOf / anyOf with `{ type: 'null' }`).
+        ['private-spaces_update', { privateSpaceId: 7, operationsLimit: null }, '/api/v2/private-spaces/7'],
+        ['functions_v2_update', { functionId: 42, description: null, etag: '"1"' }, '/api/v2/functions/v2/42'],
     ])('%s still sends %j', async (toolName, args, path) => {
         const tool = MakeTools.find(entry => entry.name === toolName);
         const make = new RecordingMake('api-key', 'make.local');

@@ -258,7 +258,7 @@ function satisfies(schema: JSONSchema, value: JSONValue): boolean {
         case 'string':
             return (
                 schema.pattern === undefined ||
-                (isPrimitive(value) && compilePattern(schema.pattern).test(String(value)))
+                (typeof value === 'string' && compilePattern(schema.pattern).test(value))
             );
         case 'null':
             return value === null;
@@ -281,7 +281,7 @@ function enforceInputSchemas(tool: MakeTool): MakeTool {
         execute: async (make, args) => {
             for (const [key, schema] of properties) {
                 const value = args?.[key];
-                if (value === undefined || value === null) continue;
+                if (value === undefined) continue;
                 if (!satisfies(schema, value)) {
                     throw new TypeError(`\`${key}\` of ${tool.name} does not match its input schema`);
                 }
