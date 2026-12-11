@@ -1,6 +1,12 @@
 import type { FetchFunction, JSONValue } from '../types.js';
 
 /**
+ * An audit log entry's uuid: 32 hexadecimal digits, hyphens optional. Checked before it is put into a request path,
+ * so that `/`, `?`, `#`, `%`, `\` or dot-segments cannot move the request to another route.
+ */
+const AUDIT_LOG_UUID_PATTERN = /^[0-9a-fA-F]{8}-?[0-9a-fA-F]{4}-?[0-9a-fA-F]{4}-?[0-9a-fA-F]{4}-?[0-9a-fA-F]{12}$/;
+
+/**
  * A user referenced by an audit log entry, either as its actor or as a filter option.
  */
 export type AuditLogUser = {
@@ -294,11 +300,16 @@ export class AuditLogs {
     /**
      * Get a single audit log entry together with its event-specific detail payload.
      * @param organizationId The ID of the organization the entry belongs to
-     * @param uuid The UUIDv4 of the audit log entry
+     * @param uuid The UUIDv4 of the audit log entry, hyphens optional
      * @returns Promise with the audit log entry detail
+     * @throws {TypeError} If `uuid` is not an audit log UUID
      */
     async get(organizationId: number, uuid: string): Promise<AuditLogDetail> {
-        return await this.#fetch<AuditLogDetail>(`/audit-logs/v2/${organizationId}/${uuid}`);
+        if (typeof uuid !== 'string' || !AUDIT_LOG_UUID_PATTERN.test(uuid)) {
+            throw new TypeError('`uuid` must be an audit log UUID: 32 hexadecimal digits, hyphens optional');
+        }
+
+        return await this.#fetch<AuditLogDetail>(`/audit-logs/v2/${organizationId}/${encodeURIComponent(uuid)}`);
     }
 
     /**

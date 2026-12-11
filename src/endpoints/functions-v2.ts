@@ -1,5 +1,5 @@
 import type { FetchFunction, FetchOptions, JSONValue } from '../types.js';
-import { MakeError } from '../utils.js';
+import { assertSafeRequestPath, MakeError } from '../utils.js';
 
 /** A JSON Schema document accepted by the Functions service. */
 export type FunctionV2Schema = Record<string, JSONValue>;
@@ -283,9 +283,15 @@ export class FunctionV2Runs {
         body: CreateFunctionV2RunBody | CreateFunctionV2InlineRunBody,
         teamId?: number,
     ): Promise<FunctionV2RunResult> {
-        // Validate before dispatch so a local wait-option error is never presented as uncertain execution.
+        // Validate before dispatch so a local wait-option or path-guard error is never presented as uncertain execution.
         if (body.maxWaitSeconds !== undefined && body.responsive !== true)
             throw new TypeError('maxWaitSeconds requires responsive=true.');
+        if (path.includes('?')) {
+            throw new TypeError(
+                'Refusing a request path with a `?`: endpoint methods pass query parameters separately, so it can only have come from an identifier',
+            );
+        }
+        assertSafeRequestPath(path);
         let runId: string | undefined;
         let accepted = false;
         try {

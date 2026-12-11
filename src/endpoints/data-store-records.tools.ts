@@ -2,6 +2,15 @@ import type { Make } from '../make.js';
 import type { JSONValue } from '../types.js';
 import type { MakeTool } from '../tools.js';
 
+/**
+ * An identifier of an undocumented format, kept to one path segment: no `/`, `\`, `?`, `#`, `%` or control characters,
+ * no leading or trailing spaces, and not `.` or `..` (while still permitting `...` and internal spaces). Runs in linear time.
+ */
+const SAFE_SEGMENT = String.raw`(?:[^./\\?#%\x00-\x20\x7f][^/\\?#%\x00-\x20\x7f]*|\.[^./\\?#%\x00-\x20\x7f][^/\\?#%\x00-\x20\x7f]*|\.\.[^/\\?#%\x00-\x20\x7f]+|\.{1,2}\x20+[^/\\?#%\x00-\x20\x7f]+)(?:\x20+[^/\\?#%\x00-\x20\x7f]+)*`;
+
+/** A record key: one or more `/`-separated safe segments, see {@link SAFE_SEGMENT}. The Make API routes it as `:key(\S+)`. */
+const DATA_STORE_KEY_PATTERN = `^${SAFE_SEGMENT}(?:/${SAFE_SEGMENT})*$`;
+
 export const tools: MakeTool[] = [
     {
         name: 'data-store-records_list',
@@ -85,7 +94,11 @@ export const tools: MakeTool[] = [
             type: 'object',
             properties: {
                 dataStoreId: { type: 'number', description: 'The data store ID containing the record' },
-                key: { type: 'string', description: 'Unique key of the record to update' },
+                key: {
+                    type: 'string',
+                    pattern: DATA_STORE_KEY_PATTERN,
+                    description: 'Unique key of the record to update',
+                },
                 data: { type: 'object', description: 'Updated record data' },
             },
             required: ['dataStoreId', 'key', 'data'],
@@ -114,7 +127,11 @@ export const tools: MakeTool[] = [
             type: 'object',
             properties: {
                 dataStoreId: { type: 'number', description: 'The data store ID containing the record' },
-                key: { type: 'string', description: 'Unique key of the record to replace' },
+                key: {
+                    type: 'string',
+                    pattern: DATA_STORE_KEY_PATTERN,
+                    description: 'Unique key of the record to replace',
+                },
                 data: { type: 'object', description: 'New record data' },
             },
             required: ['dataStoreId', 'key', 'data'],
