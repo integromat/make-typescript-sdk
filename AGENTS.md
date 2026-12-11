@@ -200,7 +200,8 @@ export class Make {
     constructor(token: string, zone: string, options = {}) {
         // ... existing initialization
 
-        this.entityNames = new EntityNames(this.fetch.bind(this));
+        // `endpointFetch` refuses a `?` or a rewritable path built from an identifier; never pass `this.fetch` directly
+        this.entityNames = new EntityNames(endpointFetch);
     }
 }
 ```
@@ -485,6 +486,7 @@ Before completing any endpoint addition:
 - [ ] ESLint and Prettier checks pass
 - [ ] Column selection is properly implemented
 - [ ] Error handling follows the established pattern
+- [ ] Query parameters go through `options.query`, never into the path: the client refuses a `?` in a path built by an endpoint method
 - [ ] `README.md` is checked and updated if needed (e.g. endpoint lists, tool categories, environment variables, configuration options)
 
 ## Common Mistakes to Avoid
@@ -741,6 +743,7 @@ Before completing tool definitions:
 - [ ] Descriptions are clear and helpful
 - [ ] All public SDK methods are covered
 - [ ] New file is registered in `src/tools.ts` (the aggregator consumed by both `./tools` and `./mcp` exports)
+- [ ] Every string input that ends up in a request path has a `pattern` that keeps it to the route's format (enforced by `test/tool-request-paths.spec.ts`; keep patterns identical to make-mcp-server-host's where it constrains the same input)
 
 ### Common Tool Definition Mistakes to Avoid
 
