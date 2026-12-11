@@ -185,6 +185,9 @@ export const tools: MakeTool[] = [
                 },
                 uuid: {
                     type: 'string',
+                    pattern: '^[0-9a-fA-F]{8}-?[0-9a-fA-F]{4}-?[0-9a-fA-F]{4}-?[0-9a-fA-F]{4}-?[0-9a-fA-F]{12}$',
+                    minLength: 32,
+                    maxLength: 36,
                     description:
                         "The uuid of the audit log entry, as returned by audit-logs_list or audit-logs_list-for-team (e.g. 'c37c7292-35cd-4dc4-9113-21b23beaea7d'). Hyphens are optional.",
                 },
