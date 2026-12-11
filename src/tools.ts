@@ -212,55 +212,136 @@ export type MakeTool = {
     execute(make: Make, args: Record<string, JSONValue>): Promise<JSONValue>;
 };
 
+/** Numbers as text, the way a harness that does not coerce its arguments (a CLI) passes them. */
+const DECIMAL_TEXT = /^-?\d+(?:\.\d+)?$/;
+const INTEGER_TEXT = /^-?\d+$/;
+
+const compiledPatterns = new Map<string, RegExp>();
+
+/** The input pattern as a regular expression, compiled once (JSON Schema patterns are ECMA-262 with the `u` flag). */
+function compilePattern(pattern: string): RegExp {
+    let compiled = compiledPatterns.get(pattern);
+    if (compiled === undefined) {
+        compiled = new RegExp(pattern, 'u');
+        compiledPatterns.set(pattern, compiled);
+    }
+    return compiled;
+}
+
+const isPrimitive = (value: JSONValue): value is string | number | boolean =>
+    typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean';
+
+/**
+ * Whether a value satisfies the parts of its input schema that decide what it can put into a request path: `pattern`,
+ * `enum`, `const`, `anyOf`/`oneOf` and the `number` and `integer` types. Numbers may come as decimal text. Objects,
+ * arrays, booleans and strings without a pattern are not checked here.
+ */
+function satisfies(schema: JSONSchema, value: JSONValue): boolean {
+    const variants = schema.anyOf ?? schema.oneOf;
+    if (variants !== undefined && !variants.some(variant => satisfies(variant, value))) return false;
+    if (schema.const !== undefined && !(isPrimitive(value) && String(value) === String(schema.const))) return false;
+    if (
+        schema.enum !== undefined &&
+        !(isPrimitive(value) && schema.enum.some(option => String(option) === String(value)))
+    ) {
+        return false;
+    }
+
+    switch (schema.type) {
+        case 'number':
+            return (
+                (typeof value === 'number' && Number.isFinite(value)) ||
+                (typeof value === 'string' && DECIMAL_TEXT.test(value))
+            );
+        case 'integer':
+            return Number.isInteger(value) || (typeof value === 'string' && INTEGER_TEXT.test(value));
+        case 'string':
+            return (
+                schema.pattern === undefined ||
+                (isPrimitive(value) && compilePattern(schema.pattern).test(String(value)))
+            );
+        case 'null':
+            return value === null;
+        default:
+            return true;
+    }
+}
+
+/**
+ * The tool with its `execute` refusing, before the operation runs, a top-level argument that does not satisfy its input
+ * schema (see {@link satisfies}). Harnesses that skip JSON Schema validation (a CLI, a bare MCP server) would otherwise
+ * hand such a value to an endpoint method that puts it into a request path, where for example a `/` adds path segments.
+ */
+function enforceInputSchemas(tool: MakeTool): MakeTool {
+    const properties = Object.entries(tool.inputSchema.properties ?? {});
+    for (const [, schema] of properties) if (schema.pattern !== undefined) compilePattern(schema.pattern);
+
+    return {
+        ...tool,
+        execute: async (make, args) => {
+            for (const [key, schema] of properties) {
+                const value = args?.[key];
+                if (value === undefined || value === null) continue;
+                if (!satisfies(schema, value)) {
+                    throw new TypeError(`\`${key}\` of ${tool.name} does not match its input schema`);
+                }
+            }
+            return await tool.execute(make, args);
+        },
+    };
+}
+
 /**
  * Aggregated list of every tool definition exposed by the Make SDK.
  *
  * Consumed by the MCP server (via `./mcp`), the Make CLI, and any other harness
  * that wants a uniform view of SDK operations.
  */
-export const MakeTools = [
-    // SDK Tools
-    ...SDKAppsTools,
-    ...SDKConnectionsTools,
-    ...SDKFunctionsTools,
-    ...SDKModulesTools,
-    ...SDKRPCsTools,
-    ...SDKWebhooksTools,
-    ...SDKEndpointsTools,
+export const MakeTools = (
+    [
+        // SDK Tools
+        ...SDKAppsTools,
+        ...SDKConnectionsTools,
+        ...SDKFunctionsTools,
+        ...SDKModulesTools,
+        ...SDKRPCsTools,
+        ...SDKWebhooksTools,
+        ...SDKEndpointsTools,
 
-    // Core Endpoint Tools
-    ...ScenariosTools,
-    ...ExecutionsTools,
-    ...IncompleteExecutionsTools,
-    ...FoldersTools,
-    ...ScenarioLabelsTools,
-    ...FunctionsTools,
-    ...FunctionsV2Tools,
-    ...HooksTools,
-    ...HookIncomingsTools,
-    ...DevicesTools,
-    ...DataStructuresTools,
-    ...ConnectionsTools,
-    ...KeysTools,
-    ...LockedEntitiesTools,
-    ...CredentialRequestsTools,
-    ...DataStoresTools,
-    ...DataStoreRecordsTools,
-    ...TeamsTools,
-    ...OrganizationsTools,
-    ...UsersTools,
-    ...OnPremAgentsTools,
-    ...ConnectedSystemsTools,
-    ...EnumsTools,
-    ...PublicTemplatesTools,
-    ...TemplatesTools,
-    ...PrivateSpacesTools,
-    ...CustomPropertyStructuresTools,
-    ...CustomPropertyStructureItemsTools,
-    ...ScenarioCustomPropertiesTools,
-    ...RolesTools,
-    ...CustomRolesTools,
-    ...AuditLogsTools,
-    ...EventSubscriptionsTools,
-    ...EventSubscriptionDeliveriesTools,
-] as MakeTool[];
+        // Core Endpoint Tools
+        ...ScenariosTools,
+        ...ExecutionsTools,
+        ...IncompleteExecutionsTools,
+        ...FoldersTools,
+        ...ScenarioLabelsTools,
+        ...FunctionsTools,
+        ...FunctionsV2Tools,
+        ...HooksTools,
+        ...HookIncomingsTools,
+        ...DevicesTools,
+        ...DataStructuresTools,
+        ...ConnectionsTools,
+        ...KeysTools,
+        ...LockedEntitiesTools,
+        ...CredentialRequestsTools,
+        ...DataStoresTools,
+        ...DataStoreRecordsTools,
+        ...TeamsTools,
+        ...OrganizationsTools,
+        ...UsersTools,
+        ...OnPremAgentsTools,
+        ...ConnectedSystemsTools,
+        ...EnumsTools,
+        ...PublicTemplatesTools,
+        ...TemplatesTools,
+        ...PrivateSpacesTools,
+        ...CustomPropertyStructuresTools,
+        ...CustomPropertyStructureItemsTools,
+        ...ScenarioCustomPropertiesTools,
+        ...RolesTools,
+        ...CustomRolesTools,
+        ...AuditLogsTools,
+        ...EventSubscriptionsTools,
+        ...EventSubscriptionDeliveriesTools,
+    ] as MakeTool[]
+).map(enforceInputSchemas);

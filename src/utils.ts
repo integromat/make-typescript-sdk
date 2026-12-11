@@ -14,6 +14,37 @@ const MKU_API_KEY_PREFIX = 'mku_';
 const MKU_CHECKSUMMED_API_KEY_RE = /^mku_[0-9a-f]{32}[0-9A-Za-z]{6}$/;
 
 /**
+ * What a request URL must not carry: URL parsing drops ASCII tabs and newlines anywhere (so `.\t.` becomes `..`) and
+ * trims leading and trailing spaces (which could leave a trailing `..`), `#` starts a fragment that is never sent
+ * (cutting off the rest of the path), and `\` counts as `/` in an HTTP(S) path.
+ */
+// eslint-disable-next-line no-control-regex -- matching control characters is the point.
+const UNSAFE_REQUEST_URL_CHARACTERS = /[\u0000-\u001f\u007f#\\]|^ | $/;
+
+/** The single- and double-dot path segments URL parsing resolves, in every spelling it recognises (compared lowercased). */
+const DOT_SEGMENTS = new Set(['.', '%2e', '..', '.%2e', '%2e.', '%2e%2e']);
+
+/**
+ * Refuse a relative API request path that URL parsing would rewrite. Endpoint methods put caller-supplied identifiers
+ * into request paths, so a dot-segment, `#`, `\` or a stripped character in such a value would move the request to
+ * another route. Checks the raw string, as a parsed URL has the dot-segments resolved already. Dot-segments after the
+ * first `?` are plain query data and pass.
+ * @param path The relative request path, starting with a single `/`
+ * @throws {TypeError} If URL parsing would rewrite the path
+ */
+export function assertSafeRequestPath(path: string): void {
+    const [pathname = ''] = path.split('?', 1);
+    if (
+        UNSAFE_REQUEST_URL_CHARACTERS.test(path) ||
+        pathname.split('/').some(segment => DOT_SEGMENTS.has(segment.toLowerCase()))
+    ) {
+        throw new TypeError(
+            'Refusing a request path that URL parsing would rewrite: it contains a `.` or `..` segment, `#`, `\\`, a control character, or a leading or trailing space',
+        );
+    }
+}
+
+/**
  * Check if a value is an object (not null and not an array)
  * @param value Value to check
  * @returns True if the value is an object

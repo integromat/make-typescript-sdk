@@ -36,8 +36,8 @@ import { SDKFunctions } from './endpoints/sdk/functions.js';
 import { SDKRPCs } from './endpoints/sdk/rpcs.js';
 import { SDKWebhooks } from './endpoints/sdk/webhooks.js';
 import { SDKEndpoints } from './endpoints/sdk/endpoints.js';
-import { buildUrl, createMakeError, isAPIKey, MakeError } from './utils.js';
-import type { FetchOptions, JSONValue, QueryValue, RetryOptions } from './types.js';
+import { assertSafeRequestPath, buildUrl, createMakeError, isAPIKey, MakeError } from './utils.js';
+import type { FetchFunction, FetchOptions, JSONValue, QueryValue, RetryOptions } from './types.js';
 import { VERSION } from './version.js';
 
 /**
@@ -336,46 +336,65 @@ export class Make {
             onServerError: options.retry?.onServerError ?? false,
         };
 
-        this.users = new Users(this.fetch.bind(this));
-        this.scenarios = new Scenarios(this.fetch.bind(this));
-        this.blueprints = new Blueprints(this.fetch.bind(this));
-        this.dataStores = new DataStores(this.fetch.bind(this));
-        this.executions = new Executions(this.fetch.bind(this));
-        this.dataStructures = new DataStructures(this.fetch.bind(this));
-        this.folders = new Folders(this.fetch.bind(this));
-        this.scenarioLabels = new ScenarioLabels(this.fetch.bind(this));
-        this.scenarioNotes = new ScenarioNotes(this.fetch.bind(this));
-        this.hooks = new Hooks(this.fetch.bind(this));
-        this.teams = new Teams(this.fetch.bind(this));
-        this.incompleteExecutions = new IncompleteExecutions(this.fetch.bind(this));
-        this.keys = new Keys(this.fetch.bind(this));
-        this.connections = new Connections(this.fetch.bind(this));
-        this.lockedEntities = new LockedEntities(this.fetch.bind(this));
-        this.devices = new Devices(this.fetch.bind(this));
-        this.functions = new Functions(this.fetch.bind(this));
-        this.functionsV2 = new FunctionsV2(this.fetch.bind(this));
-        this.organizations = new Organizations(this.fetch.bind(this));
-        this.enums = new Enums(this.fetch.bind(this));
-        this.onPremAgents = new OnPremAgents(this.fetch.bind(this));
-        this.connectedSystems = new ConnectedSystems(this.fetch.bind(this));
-        this.credentialRequests = new CredentialRequests(this.fetch.bind(this));
-        this.publicTemplates = new PublicTemplates(this.fetch.bind(this));
-        this.templates = new Templates(this.fetch.bind(this));
-        this.privateSpaces = new PrivateSpaces(this.fetch.bind(this));
-        this.customPropertyStructures = new CustomPropertyStructures(this.fetch.bind(this));
-        this.roles = new Roles(this.fetch.bind(this));
-        this.customRoles = new CustomRoles(this.fetch.bind(this));
-        this.auditLogs = new AuditLogs(this.fetch.bind(this));
-        this.eventSubscriptions = new EventSubscriptions(this.fetch.bind(this));
+        // Endpoint methods pass query parameters through `options.query`, never as part of the path.
+        const endpointFetch: FetchFunction = this.#endpointFetch.bind(this);
+
+        this.users = new Users(endpointFetch);
+        this.scenarios = new Scenarios(endpointFetch);
+        this.blueprints = new Blueprints(endpointFetch);
+        this.dataStores = new DataStores(endpointFetch);
+        this.executions = new Executions(endpointFetch);
+        this.dataStructures = new DataStructures(endpointFetch);
+        this.folders = new Folders(endpointFetch);
+        this.scenarioLabels = new ScenarioLabels(endpointFetch);
+        this.scenarioNotes = new ScenarioNotes(endpointFetch);
+        this.hooks = new Hooks(endpointFetch);
+        this.teams = new Teams(endpointFetch);
+        this.incompleteExecutions = new IncompleteExecutions(endpointFetch);
+        this.keys = new Keys(endpointFetch);
+        this.connections = new Connections(endpointFetch);
+        this.lockedEntities = new LockedEntities(endpointFetch);
+        this.devices = new Devices(endpointFetch);
+        this.functions = new Functions(endpointFetch);
+        this.functionsV2 = new FunctionsV2(endpointFetch);
+        this.organizations = new Organizations(endpointFetch);
+        this.enums = new Enums(endpointFetch);
+        this.onPremAgents = new OnPremAgents(endpointFetch);
+        this.connectedSystems = new ConnectedSystems(endpointFetch);
+        this.credentialRequests = new CredentialRequests(endpointFetch);
+        this.publicTemplates = new PublicTemplates(endpointFetch);
+        this.templates = new Templates(endpointFetch);
+        this.privateSpaces = new PrivateSpaces(endpointFetch);
+        this.customPropertyStructures = new CustomPropertyStructures(endpointFetch);
+        this.roles = new Roles(endpointFetch);
+        this.customRoles = new CustomRoles(endpointFetch);
+        this.auditLogs = new AuditLogs(endpointFetch);
+        this.eventSubscriptions = new EventSubscriptions(endpointFetch);
         this.sdk = {
-            apps: new SDKApps(this.fetch.bind(this)),
-            modules: new SDKModules(this.fetch.bind(this)),
-            connections: new SDKConnections(this.fetch.bind(this)),
-            functions: new SDKFunctions(this.fetch.bind(this)),
-            rpcs: new SDKRPCs(this.fetch.bind(this)),
-            webhooks: new SDKWebhooks(this.fetch.bind(this)),
-            endpoints: new SDKEndpoints(this.fetch.bind(this)),
+            apps: new SDKApps(endpointFetch),
+            modules: new SDKModules(endpointFetch),
+            connections: new SDKConnections(endpointFetch),
+            functions: new SDKFunctions(endpointFetch),
+            rpcs: new SDKRPCs(endpointFetch),
+            webhooks: new SDKWebhooks(endpointFetch),
+            endpoints: new SDKEndpoints(endpointFetch),
         };
+    }
+
+    /**
+     * `fetch` as handed to the endpoint classes. Their methods pass query parameters through `options.query` and never
+     * build a `?` into the path, so one there can only have come from a caller-supplied identifier, where it would cut
+     * the path short or add query parameters. Refused before any request.
+     */
+    async #endpointFetch<T = unknown>(url: string, options?: FetchOptions): Promise<T> {
+        if (url.includes('?')) {
+            throw new TypeError(
+                'Refusing a request path with a `?`: endpoint methods pass query parameters separately, so it can only have come from an identifier',
+            );
+        }
+        // Also checked in `prepareURL`; repeated here so that a subclass overriding it cannot drop the check.
+        assertSafeRequestPath(url);
+        return this.fetch<T>(url, options);
     }
 
     /**
@@ -390,6 +409,7 @@ export class Make {
      * @param options Request options (method, headers, body, query parameters)
      * @returns Promise resolving to the parsed response data
      * @throws {MakeError} If the API returns an error response after all retries are exhausted
+     * @throws {TypeError} If a relative path is one URL parsing would rewrite (see `prepareURL`)
      * @internal
      */
     public async fetch<T = unknown>(url: string, options?: FetchOptions): Promise<T> {
@@ -548,6 +568,8 @@ export class Make {
      * @param url The URL - can be relative or absolute
      * @param query Query parameters to append
      * @returns The complete URL ready for the request
+     * @throws {TypeError} If a relative path contains a `.` or `..` segment, `#`, `\`, a control character, or a
+     * leading or trailing space: URL parsing would rewrite it, moving the request to another route
      * @protected
      */
     protected prepareURL(url: string, query?: Record<string, QueryValue>): string {
@@ -555,6 +577,8 @@ export class Make {
             if (url.charAt(1) === '/') {
                 url = `${this.protocol}:${url}`;
             } else {
+                // Endpoint methods build relative paths from identifiers; absolute URLs are taken as given.
+                assertSafeRequestPath(url);
                 url = `${this.protocol}://${this.zone}/api/v${this.version}${url}`;
             }
         }
