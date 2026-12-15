@@ -12,6 +12,7 @@ import * as scenarioCreateMock from './mocks/scenarios/create.json';
 import * as scenarioGetMock from './mocks/scenarios/get.json';
 import * as scenarioUpdateMock from './mocks/scenarios/update.json';
 import * as scenarioDeactivateMock from './mocks/scenarios/deactivate.json';
+import * as scenarioValidateBlueprintMock from './mocks/scenarios/validate-blueprint.json';
 
 const MAKE_API_KEY = 'api-key';
 const MAKE_ZONE = 'make.local';
@@ -281,6 +282,47 @@ describe('Endpoints: Scenarios', () => {
 
             const result = await make.scenarios.deactivate(5);
             expect(result).toBe(true);
+        });
+
+        it('Should validate the sent blueprint of a scenario', async () => {
+            const blueprint = { flow: [{ id: 7, module: 'http:ActionSendData' }] };
+            mockFetch(
+                'POST https://make.local/api/v2/scenarios/v1/scenarios/18/blueprint/validate',
+                scenarioValidateBlueprintMock,
+                req => {
+                    expect(req.body).toStrictEqual({ blueprint });
+                },
+            );
+
+            const result = await make.scenarios.validateBlueprint(18, blueprint);
+            expect(result).toStrictEqual(scenarioValidateBlueprintMock);
+        });
+
+        it('Should validate the stored blueprint of a scenario when none is sent', async () => {
+            mockFetch(
+                'POST https://make.local/api/v2/scenarios/v1/scenarios/18/blueprint/validate',
+                scenarioValidateBlueprintMock,
+                req => {
+                    expect(req.body).toStrictEqual({});
+                },
+            );
+
+            const result = await make.scenarios.validateBlueprint(18);
+            expect(result.findings).toHaveLength(1);
+        });
+
+        it('Should validate the blueprint of a scenario that was never saved', async () => {
+            const blueprint = { flow: [] };
+            mockFetch(
+                'POST https://make.local/api/v2/scenarios/v1/scenarios/teams/5/blueprint/validate',
+                scenarioValidateBlueprintMock,
+                req => {
+                    expect(req.body).toStrictEqual({ blueprint });
+                },
+            );
+
+            const result = await make.scenarios.validateNewBlueprint(5, blueprint);
+            expect(result).toStrictEqual(scenarioValidateBlueprintMock);
         });
     });
 });

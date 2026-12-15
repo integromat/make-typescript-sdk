@@ -4,6 +4,7 @@ import { MakeTools } from '../src/tools.js';
 import { mockFetch } from './test.utils.js';
 
 import * as scenariosMock from './mocks/scenarios/list.json';
+import * as validateBlueprintMock from './mocks/scenarios/validate-blueprint.json';
 
 const MAKE_API_KEY = 'api-key';
 const MAKE_ZONE = 'make.local';
@@ -57,5 +58,47 @@ describe('MCP tools: scenarios', () => {
             'labelIds',
         ]);
         expect(tool.inputSchema.properties?.labelIds?.items?.type).toBe('number');
+    });
+
+    it('Should execute scenarios_validate-blueprint against the public validate route', async () => {
+        const blueprint = { flow: [{ id: 7, module: 'http:ActionSendData' }] };
+        mockFetch(
+            'POST https://make.local/api/v2/scenarios/v1/scenarios/18/blueprint/validate',
+            validateBlueprintMock,
+            req => {
+                expect(req.body).toStrictEqual({ blueprint });
+            },
+        );
+
+        const tool = getTool('scenarios_validate-blueprint');
+        const result = await tool.execute(make, { scenarioId: 18, blueprint });
+
+        expect(result).toStrictEqual(validateBlueprintMock);
+    });
+
+    it('Should execute scenarios_validate-new-blueprint for a team', async () => {
+        const blueprint = { flow: [] };
+        mockFetch(
+            'POST https://make.local/api/v2/scenarios/v1/scenarios/teams/5/blueprint/validate',
+            validateBlueprintMock,
+            req => {
+                expect(req.body).toStrictEqual({ blueprint });
+            },
+        );
+
+        const tool = getTool('scenarios_validate-new-blueprint');
+        const result = await tool.execute(make, { teamId: 5, blueprint });
+
+        expect(result).toStrictEqual(validateBlueprintMock);
+    });
+
+    it('Should declare the blueprint validation tools as read-only and scenarios:write scoped', () => {
+        for (const name of ['scenarios_validate-blueprint', 'scenarios_validate-new-blueprint']) {
+            const tool = getTool(name);
+            expect(tool.scope).toBe('scenarios:write');
+            expect(tool.annotations?.readOnlyHint).toBe(true);
+        }
+        expect(getTool('scenarios_validate-blueprint').inputSchema.required).toStrictEqual(['scenarioId']);
+        expect(getTool('scenarios_validate-new-blueprint').inputSchema.required).toStrictEqual(['teamId', 'blueprint']);
     });
 });
