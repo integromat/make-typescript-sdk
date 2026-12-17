@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import fetchMock from 'jest-fetch-mock';
+import * as ts from 'typescript';
+import type { JSONValue } from '../src/types.js';
 import { Make } from '../src/make.js';
 import { MakeError } from '../src/utils.js';
 import { FunctionV2ExecutionUncertainError } from '../src/endpoints/functions-v2.js';
@@ -76,6 +78,28 @@ describe('Functions v2 HTTP contracts', () => {
     it('omits unavailable ETags', async () => {
         respond({ function: fn });
         expect(await make.functionsV2.get(42)).toEqual({ function: fn });
+    });
+    it('authors source without a second contract and advertises schemas as optional assertions', async () => {
+        const authored = {
+            source: 'interface Input { /** Optional note. */ note?: string | null } type Output = Input; export default async function main(input: Input): Promise<Output> { return input; }',
+        };
+        respond({ function: fn }, 201);
+        await make.functionsV2.create(7, { name: 'Source contract', content: authored });
+        expect(request().body.content).toEqual(authored);
+        for (const name of [
+            'functions_v2_create',
+            'functions_v2_versions_publish',
+            'functions_v2_runs_create_inline',
+        ]) {
+            const tool = MakeTools.find(tool => tool.name === name)!;
+            const contentSchema = tool.inputSchema.properties!.content as {
+                required: string[];
+                properties: Record<string, { description: string }>;
+            };
+            expect(contentSchema.required).toEqual(['source']);
+            expect(contentSchema.properties.inputSchema?.description).toContain('Omit');
+            expect(contentSchema.properties.source?.description).toContain('description');
+        }
     });
     it('creates with team scope and initial content', async () => {
         respond({ function: fn }, 201, { ETag: '"new"' });
@@ -328,6 +352,41 @@ describe('Functions v2 tool bindings', () => {
             expect(tool.annotations).toMatchObject({ idempotentHint: false, openWorldHint: true });
         },
     );
+    it('keeps inline-run example data compatible with the source Input type', async () => {
+        const tool = tools.find(tool => tool.name === 'functions_v2_runs_create_inline')!;
+        const examples = tool.examples as { teamId: number; content: { source: string }; data: JSONValue }[];
+        expect(examples.length).toBeGreaterThan(0);
+        for (const example of examples) {
+            // Compile an assignment against the actual example contract; do not duplicate that contract here.
+            const filename = 'inline-run-example.ts';
+            const source = `${example.content.source}\nconst exampleInput: Input = ${JSON.stringify(example.data)};`;
+            const options: ts.CompilerOptions = {
+                noEmit: true,
+                strict: true,
+                target: ts.ScriptTarget.ES2022,
+                types: [],
+                skipLibCheck: true,
+            };
+            const host = ts.createCompilerHost(options);
+            const getSourceFile = host.getSourceFile.bind(host);
+            host.getSourceFile = (name, languageVersion, onError, shouldCreateNewSourceFile) =>
+                name === filename
+                    ? ts.createSourceFile(name, source, languageVersion, true)
+                    : getSourceFile(name, languageVersion, onError, shouldCreateNewSourceFile);
+            const program = ts.createProgram([filename], options, host);
+            expect(
+                ts
+                    .getPreEmitDiagnostics(program)
+                    .map(diagnostic => ts.flattenDiagnosticMessageText(diagnostic.messageText, '\n')),
+            ).toEqual([]);
+            respond({ run }, 202);
+            await tool.execute(make, example);
+            expect(request(fetchMock.mock.calls.length - 1).body).toMatchObject({
+                content: example.content,
+                data: example.data,
+            });
+        }
+    });
     it('marks publishing as non-idempotent and both catalog tools as reads', () => {
         expect(tools.find(tool => tool.name === 'functions_v2_versions_publish')?.annotations?.idempotentHint).toBe(
             false,
