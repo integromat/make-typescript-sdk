@@ -1,6 +1,12 @@
 import type { Make } from '../../make.js';
 import type { MakeTool } from '../../tools.js';
 
+/** The Make API's `:app`, `:connection` and `:webhook` route parameters of the SDK app routes. */
+const APP_NAME_PATTERN = '^[a-z][0-9a-z-]+[0-9a-z]$';
+
+/** The Make API's `:module`, `:rpc`, `:function` and `:endpoint` route parameters of the SDK app routes. */
+const COMPONENT_NAME_PATTERN = '^[a-zA-Z][0-9a-zA-Z]+[0-9a-zA-Z]$';
+
 export const tools: MakeTool[] = [
     {
         name: 'sdk-modules_list',
@@ -18,7 +24,7 @@ export const tools: MakeTool[] = [
         inputSchema: {
             type: 'object',
             properties: {
-                appName: { type: 'string', description: 'The name of the app' },
+                appName: { type: 'string', pattern: APP_NAME_PATTERN, description: 'The name of the app' },
                 appVersion: { type: 'number', description: 'The version of the app' },
             },
             required: ['appName', 'appVersion'],
@@ -44,9 +50,9 @@ export const tools: MakeTool[] = [
         inputSchema: {
             type: 'object',
             properties: {
-                appName: { type: 'string', description: 'The name of the app' },
+                appName: { type: 'string', pattern: APP_NAME_PATTERN, description: 'The name of the app' },
                 appVersion: { type: 'number', description: 'The version of the app' },
-                moduleName: { type: 'string', description: 'The name of the module' },
+                moduleName: { type: 'string', pattern: COMPONENT_NAME_PATTERN, description: 'The name of the module' },
             },
             required: ['appName', 'appVersion', 'moduleName'],
         },
@@ -72,7 +78,7 @@ export const tools: MakeTool[] = [
         inputSchema: {
             type: 'object',
             properties: {
-                appName: { type: 'string', description: 'The name of the app' },
+                appName: { type: 'string', pattern: APP_NAME_PATTERN, description: 'The name of the app' },
                 appVersion: { type: 'number', description: 'The version of the app' },
                 name: { type: 'string', description: 'The name of the module' },
                 typeId: { type: 'number', description: 'The type ID of the module' },
@@ -129,9 +135,9 @@ export const tools: MakeTool[] = [
         inputSchema: {
             type: 'object',
             properties: {
-                appName: { type: 'string', description: 'The name of the app' },
+                appName: { type: 'string', pattern: APP_NAME_PATTERN, description: 'The name of the app' },
                 appVersion: { type: 'number', description: 'The version of the app' },
-                moduleName: { type: 'string', description: 'The name of the module' },
+                moduleName: { type: 'string', pattern: COMPONENT_NAME_PATTERN, description: 'The name of the module' },
                 label: { type: 'string', description: 'The label of the module visible in the scenario builder' },
                 description: { type: 'string', description: 'The description of the module' },
                 connection: { type: 'string', description: 'Connection name' },
@@ -170,9 +176,9 @@ export const tools: MakeTool[] = [
         inputSchema: {
             type: 'object',
             properties: {
-                appName: { type: 'string', description: 'The name of the app' },
+                appName: { type: 'string', pattern: APP_NAME_PATTERN, description: 'The name of the app' },
                 appVersion: { type: 'number', description: 'The version of the app' },
-                moduleName: { type: 'string', description: 'The name of the module' },
+                moduleName: { type: 'string', pattern: COMPONENT_NAME_PATTERN, description: 'The name of the module' },
             },
             required: ['appName', 'appVersion', 'moduleName'],
         },
@@ -198,9 +204,9 @@ export const tools: MakeTool[] = [
         inputSchema: {
             type: 'object',
             properties: {
-                appName: { type: 'string', description: 'The name of the app' },
+                appName: { type: 'string', pattern: APP_NAME_PATTERN, description: 'The name of the app' },
                 appVersion: { type: 'number', description: 'The version of the app' },
-                moduleName: { type: 'string', description: 'The name of the module' },
+                moduleName: { type: 'string', pattern: COMPONENT_NAME_PATTERN, description: 'The name of the module' },
                 section: {
                     type: 'string',
                     enum: ['api', 'epoch', 'parameters', 'expect', 'interface', 'samples', 'scope'],
@@ -239,9 +245,9 @@ export const tools: MakeTool[] = [
         inputSchema: {
             type: 'object',
             properties: {
-                appName: { type: 'string', description: 'The name of the app' },
+                appName: { type: 'string', pattern: APP_NAME_PATTERN, description: 'The name of the app' },
                 appVersion: { type: 'number', description: 'The version of the app' },
-                moduleName: { type: 'string', description: 'The name of the module' },
+                moduleName: { type: 'string', pattern: COMPONENT_NAME_PATTERN, description: 'The name of the module' },
             },
             required: ['appName', 'appVersion', 'moduleName'],
         },
@@ -268,9 +274,9 @@ export const tools: MakeTool[] = [
         inputSchema: {
             type: 'object',
             properties: {
-                appName: { type: 'string', description: 'The name of the app' },
+                appName: { type: 'string', pattern: APP_NAME_PATTERN, description: 'The name of the app' },
                 appVersion: { type: 'number', description: 'The version of the app' },
-                moduleName: { type: 'string', description: 'The name of the module' },
+                moduleName: { type: 'string', pattern: COMPONENT_NAME_PATTERN, description: 'The name of the module' },
             },
             required: ['appName', 'appVersion', 'moduleName'],
         },
@@ -297,9 +303,9 @@ export const tools: MakeTool[] = [
         inputSchema: {
             type: 'object',
             properties: {
-                appName: { type: 'string', description: 'The name of the app' },
+                appName: { type: 'string', pattern: APP_NAME_PATTERN, description: 'The name of the app' },
                 appVersion: { type: 'number', description: 'The version of the app' },
-                moduleName: { type: 'string', description: 'The name of the module' },
+                moduleName: { type: 'string', pattern: COMPONENT_NAME_PATTERN, description: 'The name of the module' },
                 section: {
                     type: 'string',
                     enum: ['api', 'epoch', 'parameters', 'expect', 'interface', 'samples', 'scope'],

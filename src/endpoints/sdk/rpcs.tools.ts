@@ -2,6 +2,12 @@ import type { Make } from '../../make.js';
 import type { JSONValue } from '../../types.js';
 import type { MakeTool } from '../../tools.js';
 
+/** The Make API's `:app`, `:connection` and `:webhook` route parameters of the SDK app routes. */
+const APP_NAME_PATTERN = '^[a-z][0-9a-z-]+[0-9a-z]$';
+
+/** The Make API's `:module`, `:rpc`, `:function` and `:endpoint` route parameters of the SDK app routes. */
+const COMPONENT_NAME_PATTERN = '^[a-zA-Z][0-9a-zA-Z]+[0-9a-zA-Z]$';
+
 export const tools: MakeTool[] = [
     {
         name: 'sdk-rpcs_list',
@@ -19,7 +25,7 @@ export const tools: MakeTool[] = [
         inputSchema: {
             type: 'object',
             properties: {
-                appName: { type: 'string', description: 'The name of the app' },
+                appName: { type: 'string', pattern: APP_NAME_PATTERN, description: 'The name of the app' },
                 appVersion: { type: 'number', description: 'The version of the app' },
             },
             required: ['appName', 'appVersion'],
@@ -45,9 +51,9 @@ export const tools: MakeTool[] = [
         inputSchema: {
             type: 'object',
             properties: {
-                appName: { type: 'string', description: 'The name of the app' },
+                appName: { type: 'string', pattern: APP_NAME_PATTERN, description: 'The name of the app' },
                 appVersion: { type: 'number', description: 'The version of the app' },
-                rpcName: { type: 'string', description: 'The name of the RPC' },
+                rpcName: { type: 'string', pattern: COMPONENT_NAME_PATTERN, description: 'The name of the RPC' },
             },
             required: ['appName', 'appVersion', 'rpcName'],
         },
@@ -73,7 +79,7 @@ export const tools: MakeTool[] = [
         inputSchema: {
             type: 'object',
             properties: {
-                appName: { type: 'string', description: 'The name of the app' },
+                appName: { type: 'string', pattern: APP_NAME_PATTERN, description: 'The name of the app' },
                 appVersion: { type: 'number', description: 'The version of the app' },
                 name: { type: 'string', description: 'The name of the RPC' },
                 label: { type: 'string', description: 'The label of the RPC visible in the scenario builder' },
@@ -103,9 +109,9 @@ export const tools: MakeTool[] = [
         inputSchema: {
             type: 'object',
             properties: {
-                appName: { type: 'string', description: 'The name of the app' },
+                appName: { type: 'string', pattern: APP_NAME_PATTERN, description: 'The name of the app' },
                 appVersion: { type: 'number', description: 'The version of the app' },
-                rpcName: { type: 'string', description: 'The name of the RPC' },
+                rpcName: { type: 'string', pattern: COMPONENT_NAME_PATTERN, description: 'The name of the RPC' },
                 label: { type: 'string', description: 'The label of the RPC visible in the scenario builder' },
                 connection: { type: 'string', description: 'Connection name' },
                 altConnection: { type: 'string', description: 'Alternative connection name' },
@@ -144,9 +150,9 @@ export const tools: MakeTool[] = [
         inputSchema: {
             type: 'object',
             properties: {
-                appName: { type: 'string', description: 'The name of the app' },
+                appName: { type: 'string', pattern: APP_NAME_PATTERN, description: 'The name of the app' },
                 appVersion: { type: 'number', description: 'The version of the app' },
-                rpcName: { type: 'string', description: 'The name of the RPC' },
+                rpcName: { type: 'string', pattern: COMPONENT_NAME_PATTERN, description: 'The name of the RPC' },
             },
             required: ['appName', 'appVersion', 'rpcName'],
         },
@@ -172,9 +178,9 @@ export const tools: MakeTool[] = [
         inputSchema: {
             type: 'object',
             properties: {
-                appName: { type: 'string', description: 'The name of the app' },
+                appName: { type: 'string', pattern: APP_NAME_PATTERN, description: 'The name of the app' },
                 appVersion: { type: 'number', description: 'The version of the app' },
-                rpcName: { type: 'string', description: 'The name of the RPC' },
+                rpcName: { type: 'string', pattern: COMPONENT_NAME_PATTERN, description: 'The name of the RPC' },
                 data: { type: 'object', description: 'Test data object' },
                 schema: {
                     type: 'array',
@@ -235,9 +241,9 @@ export const tools: MakeTool[] = [
         inputSchema: {
             type: 'object',
             properties: {
-                appName: { type: 'string', description: 'The name of the app' },
+                appName: { type: 'string', pattern: APP_NAME_PATTERN, description: 'The name of the app' },
                 appVersion: { type: 'number', description: 'The version of the app' },
-                rpcName: { type: 'string', description: 'The name of the RPC' },
+                rpcName: { type: 'string', pattern: COMPONENT_NAME_PATTERN, description: 'The name of the RPC' },
                 section: {
                     type: 'string',
                     enum: ['api', 'parameters'],
@@ -276,9 +282,9 @@ export const tools: MakeTool[] = [
         inputSchema: {
             type: 'object',
             properties: {
-                appName: { type: 'string', description: 'The name of the app' },
+                appName: { type: 'string', pattern: APP_NAME_PATTERN, description: 'The name of the app' },
                 appVersion: { type: 'number', description: 'The version of the app' },
-                rpcName: { type: 'string', description: 'The name of the RPC' },
+                rpcName: { type: 'string', pattern: COMPONENT_NAME_PATTERN, description: 'The name of the RPC' },
                 section: {
                     type: 'string',
                     enum: ['api', 'parameters'],

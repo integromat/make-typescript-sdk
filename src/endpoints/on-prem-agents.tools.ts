@@ -1,6 +1,12 @@
 import type { Make } from '../make.js';
 import type { MakeTool } from '../tools.js';
 
+/** A dashed UUID, as the Make API routes it. */
+const UUID_PATTERN = '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$';
+
+/** On-prem connected-system app slug, as the Make API routes it. */
+const ON_PREM_APP_NAME_PATTERN = '^[a-z][0-9a-z-]+[0-9a-z]$';
+
 export const tools: MakeTool[] = [
     {
         name: 'on-prem-agent_list',
@@ -46,7 +52,7 @@ export const tools: MakeTool[] = [
             type: 'object',
             properties: {
                 organizationId: { type: 'number', description: 'The organization ID' },
-                agentId: { type: 'string', description: 'The on-prem agent UUID' },
+                agentId: { type: 'string', pattern: UUID_PATTERN, description: 'The on-prem agent UUID' },
             },
             required: ['organizationId', 'agentId'],
         },
@@ -102,7 +108,7 @@ export const tools: MakeTool[] = [
             type: 'object',
             properties: {
                 organizationId: { type: 'number', description: 'The organization ID' },
-                agentId: { type: 'string', description: 'The on-prem agent UUID' },
+                agentId: { type: 'string', pattern: UUID_PATTERN, description: 'The on-prem agent UUID' },
                 name: { type: 'string', description: 'New display name for the agent' },
             },
             required: ['organizationId', 'agentId'],
@@ -131,7 +137,7 @@ export const tools: MakeTool[] = [
             type: 'object',
             properties: {
                 organizationId: { type: 'number', description: 'The organization ID' },
-                agentId: { type: 'string', description: 'The on-prem agent UUID' },
+                agentId: { type: 'string', pattern: UUID_PATTERN, description: 'The on-prem agent UUID' },
             },
             required: ['organizationId', 'agentId'],
         },
@@ -159,9 +165,10 @@ export const tools: MakeTool[] = [
             type: 'object',
             properties: {
                 organizationId: { type: 'number', description: 'The organization ID' },
-                agentId: { type: 'string', description: 'The on-prem agent UUID' },
+                agentId: { type: 'string', pattern: UUID_PATTERN, description: 'The on-prem agent UUID' },
                 appName: {
                     type: 'string',
+                    pattern: ON_PREM_APP_NAME_PATTERN,
                     description: 'Connected-system app slug (e.g. http, sap-agent)',
                 },
             },
@@ -174,10 +181,7 @@ export const tools: MakeTool[] = [
                 appName: 'http',
             },
         ],
-        execute: async (
-            make: Make,
-            args: { organizationId: number; agentId: string; appName: string },
-        ) => {
+        execute: async (make: Make, args: { organizationId: number; agentId: string; appName: string }) => {
             return await make.onPremAgents.getAppConfig(args.organizationId, args.agentId, args.appName);
         },
     },

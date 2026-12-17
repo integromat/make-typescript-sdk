@@ -106,6 +106,34 @@ describe('MCP tools: audit-logs', () => {
         expect(result).toStrictEqual(auditLogsGetMock);
     });
 
+    it('Should constrain the audit-logs_get uuid to a single UUID path segment', () => {
+        const uuidSchema = getTool('audit-logs_get').inputSchema.properties?.uuid;
+        const pattern = new RegExp(uuidSchema?.pattern as string, 'u');
+
+        expect(uuidSchema?.minLength).toBe(32);
+        expect(uuidSchema?.maxLength).toBe(36);
+        expect(pattern.test(UUID)).toBe(true);
+        expect(pattern.test(UUID.replaceAll('-', ''))).toBe(true);
+        expect(pattern.test(UUID.toUpperCase())).toBe(true);
+        expect(pattern.test('../../users/lookup-by-ids?ids[]=1')).toBe(false);
+        expect(pattern.test(`${UUID}/../../../data-store-definitions`)).toBe(false);
+        expect(pattern.test(`${UUID}?organizationId=1`)).toBe(false);
+        expect(pattern.test(`${UUID}#`)).toBe(false);
+        expect(pattern.test('%2e%2e')).toBe(false);
+    });
+
+    it('Should reject a traversal audit-logs_get uuid without sending a request', async () => {
+        fetchMock.resetMocks();
+
+        await expect(
+            getTool('audit-logs_get').execute(make, {
+                organizationId: ORGANIZATION_ID,
+                uuid: '../../users/lookup-by-ids?ids[]=1',
+            }),
+        ).rejects.toThrow(TypeError);
+        expect(fetchMock).not.toHaveBeenCalled();
+    });
+
     it('Should execute audit-logs_get-filters', async () => {
         mockFetch(
             `GET https://make.local/api/v2/audit-logs/v2/organization/${ORGANIZATION_ID}/filters`,

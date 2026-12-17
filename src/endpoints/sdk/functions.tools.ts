@@ -1,6 +1,12 @@
 import type { Make } from '../../make.js';
 import type { MakeTool } from '../../tools.js';
 
+/** The Make API's `:app`, `:connection` and `:webhook` route parameters of the SDK app routes. */
+const APP_NAME_PATTERN = '^[a-z][0-9a-z-]+[0-9a-z]$';
+
+/** The Make API's `:module`, `:rpc`, `:function` and `:endpoint` route parameters of the SDK app routes. */
+const COMPONENT_NAME_PATTERN = '^[a-zA-Z][0-9a-zA-Z]+[0-9a-zA-Z]$';
+
 export const tools: MakeTool[] = [
     {
         name: 'sdk-functions_list',
@@ -18,7 +24,7 @@ export const tools: MakeTool[] = [
         inputSchema: {
             type: 'object',
             properties: {
-                appName: { type: 'string', description: 'The name of the app' },
+                appName: { type: 'string', pattern: APP_NAME_PATTERN, description: 'The name of the app' },
                 appVersion: { type: 'number', description: 'The version of the app' },
             },
             required: ['appName', 'appVersion'],
@@ -44,9 +50,13 @@ export const tools: MakeTool[] = [
         inputSchema: {
             type: 'object',
             properties: {
-                appName: { type: 'string', description: 'The name of the app' },
+                appName: { type: 'string', pattern: APP_NAME_PATTERN, description: 'The name of the app' },
                 appVersion: { type: 'number', description: 'The version of the app' },
-                functionName: { type: 'string', description: 'The name of the function' },
+                functionName: {
+                    type: 'string',
+                    pattern: COMPONENT_NAME_PATTERN,
+                    description: 'The name of the function',
+                },
             },
             required: ['appName', 'appVersion', 'functionName'],
         },
@@ -72,7 +82,7 @@ export const tools: MakeTool[] = [
         inputSchema: {
             type: 'object',
             properties: {
-                appName: { type: 'string', description: 'The name of the app' },
+                appName: { type: 'string', pattern: APP_NAME_PATTERN, description: 'The name of the app' },
                 appVersion: { type: 'number', description: 'The version of the app' },
                 name: { type: 'string', description: 'The name of the function' },
             },
@@ -100,9 +110,13 @@ export const tools: MakeTool[] = [
         inputSchema: {
             type: 'object',
             properties: {
-                appName: { type: 'string', description: 'The name of the app' },
+                appName: { type: 'string', pattern: APP_NAME_PATTERN, description: 'The name of the app' },
                 appVersion: { type: 'number', description: 'The version of the app' },
-                functionName: { type: 'string', description: 'The name of the function' },
+                functionName: {
+                    type: 'string',
+                    pattern: COMPONENT_NAME_PATTERN,
+                    description: 'The name of the function',
+                },
             },
             required: ['appName', 'appVersion', 'functionName'],
         },
@@ -128,9 +142,13 @@ export const tools: MakeTool[] = [
         inputSchema: {
             type: 'object',
             properties: {
-                appName: { type: 'string', description: 'The name of the app' },
+                appName: { type: 'string', pattern: APP_NAME_PATTERN, description: 'The name of the app' },
                 appVersion: { type: 'number', description: 'The version of the app' },
-                functionName: { type: 'string', description: 'The name of the function' },
+                functionName: {
+                    type: 'string',
+                    pattern: COMPONENT_NAME_PATTERN,
+                    description: 'The name of the function',
+                },
             },
             required: ['appName', 'appVersion', 'functionName'],
         },
@@ -156,9 +174,13 @@ export const tools: MakeTool[] = [
         inputSchema: {
             type: 'object',
             properties: {
-                appName: { type: 'string', description: 'The name of the app' },
+                appName: { type: 'string', pattern: APP_NAME_PATTERN, description: 'The name of the app' },
                 appVersion: { type: 'number', description: 'The version of the app' },
-                functionName: { type: 'string', description: 'The name of the function' },
+                functionName: {
+                    type: 'string',
+                    pattern: COMPONENT_NAME_PATTERN,
+                    description: 'The name of the function',
+                },
                 code: { type: 'string', description: 'The function code' },
             },
             required: ['appName', 'appVersion', 'functionName', 'code'],
@@ -195,9 +217,13 @@ export const tools: MakeTool[] = [
         inputSchema: {
             type: 'object',
             properties: {
-                appName: { type: 'string', description: 'The name of the app' },
+                appName: { type: 'string', pattern: APP_NAME_PATTERN, description: 'The name of the app' },
                 appVersion: { type: 'number', description: 'The version of the app' },
-                functionName: { type: 'string', description: 'The name of the function' },
+                functionName: {
+                    type: 'string',
+                    pattern: COMPONENT_NAME_PATTERN,
+                    description: 'The name of the function',
+                },
             },
             required: ['appName', 'appVersion', 'functionName'],
         },
@@ -223,9 +249,13 @@ export const tools: MakeTool[] = [
         inputSchema: {
             type: 'object',
             properties: {
-                appName: { type: 'string', description: 'The name of the app' },
+                appName: { type: 'string', pattern: APP_NAME_PATTERN, description: 'The name of the app' },
                 appVersion: { type: 'number', description: 'The version of the app' },
-                functionName: { type: 'string', description: 'The name of the function' },
+                functionName: {
+                    type: 'string',
+                    pattern: COMPONENT_NAME_PATTERN,
+                    description: 'The name of the function',
+                },
                 test: { type: 'string', description: 'The test code' },
             },
             required: ['appName', 'appVersion', 'functionName', 'test'],

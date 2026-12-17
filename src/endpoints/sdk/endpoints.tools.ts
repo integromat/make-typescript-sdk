@@ -2,6 +2,12 @@ import type { Make } from '../../make.js';
 import type { MakeTool } from '../../tools.js';
 import type { SDKEndpointAnnotations, SDKEndpointSectionType } from './endpoints.js';
 
+/** The Make API's `:app`, `:connection` and `:webhook` route parameters of the SDK app routes. */
+const APP_NAME_PATTERN = '^[a-z][0-9a-z-]+[0-9a-z]$';
+
+/** The Make API's `:module`, `:rpc`, `:function` and `:endpoint` route parameters of the SDK app routes. */
+const COMPONENT_NAME_PATTERN = '^[a-zA-Z][0-9a-zA-Z]+[0-9a-zA-Z]$';
+
 const SECTION_ENUM = ['api', 'scope', 'inputParameters', 'outputParameters'];
 
 export const tools: MakeTool[] = [
@@ -20,7 +26,7 @@ export const tools: MakeTool[] = [
         inputSchema: {
             type: 'object',
             properties: {
-                appName: { type: 'string', description: 'The name of the app' },
+                appName: { type: 'string', pattern: APP_NAME_PATTERN, description: 'The name of the app' },
                 appVersion: { type: 'number', description: 'The version of the app' },
             },
             required: ['appName', 'appVersion'],
@@ -45,9 +51,13 @@ export const tools: MakeTool[] = [
         inputSchema: {
             type: 'object',
             properties: {
-                appName: { type: 'string', description: 'The name of the app' },
+                appName: { type: 'string', pattern: APP_NAME_PATTERN, description: 'The name of the app' },
                 appVersion: { type: 'number', description: 'The version of the app' },
-                endpointName: { type: 'string', description: 'The name of the Endpoint' },
+                endpointName: {
+                    type: 'string',
+                    pattern: COMPONENT_NAME_PATTERN,
+                    description: 'The name of the Endpoint',
+                },
             },
             required: ['appName', 'appVersion', 'endpointName'],
         },
@@ -72,7 +82,7 @@ export const tools: MakeTool[] = [
         inputSchema: {
             type: 'object',
             properties: {
-                appName: { type: 'string', description: 'The name of the app' },
+                appName: { type: 'string', pattern: APP_NAME_PATTERN, description: 'The name of the app' },
                 appVersion: { type: 'number', description: 'The version of the app' },
                 name: { type: 'string', description: 'The name of the Endpoint' },
                 label: { type: 'string', description: 'The label of the Endpoint' },
@@ -117,9 +127,13 @@ export const tools: MakeTool[] = [
         inputSchema: {
             type: 'object',
             properties: {
-                appName: { type: 'string', description: 'The name of the app' },
+                appName: { type: 'string', pattern: APP_NAME_PATTERN, description: 'The name of the app' },
                 appVersion: { type: 'number', description: 'The version of the app' },
-                endpointName: { type: 'string', description: 'The name of the Endpoint' },
+                endpointName: {
+                    type: 'string',
+                    pattern: COMPONENT_NAME_PATTERN,
+                    description: 'The name of the Endpoint',
+                },
                 label: { type: 'string', description: 'The label of the Endpoint' },
                 description: { type: 'string', description: 'The description of the Endpoint' },
                 context: { type: 'string', description: 'Context for how to use the Endpoint' },
@@ -192,9 +206,13 @@ export const tools: MakeTool[] = [
         inputSchema: {
             type: 'object',
             properties: {
-                appName: { type: 'string', description: 'The name of the app' },
+                appName: { type: 'string', pattern: APP_NAME_PATTERN, description: 'The name of the app' },
                 appVersion: { type: 'number', description: 'The version of the app' },
-                endpointName: { type: 'string', description: 'The name of the Endpoint' },
+                endpointName: {
+                    type: 'string',
+                    pattern: COMPONENT_NAME_PATTERN,
+                    description: 'The name of the Endpoint',
+                },
             },
             required: ['appName', 'appVersion', 'endpointName'],
         },
@@ -220,9 +238,13 @@ export const tools: MakeTool[] = [
         inputSchema: {
             type: 'object',
             properties: {
-                appName: { type: 'string', description: 'The name of the app' },
+                appName: { type: 'string', pattern: APP_NAME_PATTERN, description: 'The name of the app' },
                 appVersion: { type: 'number', description: 'The version of the app' },
-                endpointName: { type: 'string', description: 'The name of the Endpoint' },
+                endpointName: {
+                    type: 'string',
+                    pattern: COMPONENT_NAME_PATTERN,
+                    description: 'The name of the Endpoint',
+                },
             },
             required: ['appName', 'appVersion', 'endpointName'],
         },
@@ -248,9 +270,13 @@ export const tools: MakeTool[] = [
         inputSchema: {
             type: 'object',
             properties: {
-                appName: { type: 'string', description: 'The name of the app' },
+                appName: { type: 'string', pattern: APP_NAME_PATTERN, description: 'The name of the app' },
                 appVersion: { type: 'number', description: 'The version of the app' },
-                endpointName: { type: 'string', description: 'The name of the Endpoint' },
+                endpointName: {
+                    type: 'string',
+                    pattern: COMPONENT_NAME_PATTERN,
+                    description: 'The name of the Endpoint',
+                },
             },
             required: ['appName', 'appVersion', 'endpointName'],
         },
@@ -275,9 +301,13 @@ export const tools: MakeTool[] = [
         inputSchema: {
             type: 'object',
             properties: {
-                appName: { type: 'string', description: 'The name of the app' },
+                appName: { type: 'string', pattern: APP_NAME_PATTERN, description: 'The name of the app' },
                 appVersion: { type: 'number', description: 'The version of the app' },
-                endpointName: { type: 'string', description: 'The name of the Endpoint' },
+                endpointName: {
+                    type: 'string',
+                    pattern: COMPONENT_NAME_PATTERN,
+                    description: 'The name of the Endpoint',
+                },
                 section: {
                     type: 'string',
                     enum: SECTION_ENUM,
@@ -315,9 +345,13 @@ export const tools: MakeTool[] = [
         inputSchema: {
             type: 'object',
             properties: {
-                appName: { type: 'string', description: 'The name of the app' },
+                appName: { type: 'string', pattern: APP_NAME_PATTERN, description: 'The name of the app' },
                 appVersion: { type: 'number', description: 'The version of the app' },
-                endpointName: { type: 'string', description: 'The name of the Endpoint' },
+                endpointName: {
+                    type: 'string',
+                    pattern: COMPONENT_NAME_PATTERN,
+                    description: 'The name of the Endpoint',
+                },
                 section: {
                     type: 'string',
                     enum: SECTION_ENUM,

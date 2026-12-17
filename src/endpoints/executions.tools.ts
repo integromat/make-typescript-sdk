@@ -7,6 +7,13 @@ import type {
     SearchIoDataOptions,
 } from './executions.js';
 
+/** A UUID with or without its dashes, so 32 hex digits pass too. */
+const UUID_DASHES_OPTIONAL_PATTERN =
+    '^[0-9a-fA-F]{8}-?[0-9a-fA-F]{4}-?[0-9a-fA-F]{4}-?[0-9a-fA-F]{4}-?[0-9a-fA-F]{12}$';
+
+/** A scenario execution ID: 32 lowercase hex digits. */
+const EXECUTION_ID_PATTERN = '^[0-9a-f]{32}$';
+
 /** Keeps the default result set small enough for an LLM context; the API itself defaults to 20. */
 const DEFAULT_IO_DATA_SEARCH_PAGE_SIZE = 10;
 
@@ -136,6 +143,7 @@ export const tools: MakeTool[] = [
             properties: {
                 incompleteExecutionId: {
                     type: 'string',
+                    pattern: UUID_DASHES_OPTIONAL_PATTERN,
                     description: 'The incomplete execution ID to list executions for',
                 },
                 limit: { type: 'number', description: 'Maximum number of executions to return' },
@@ -167,9 +175,14 @@ export const tools: MakeTool[] = [
         inputSchema: {
             type: 'object',
             properties: {
-                incompleteExecutionId: { type: 'string', description: 'The incomplete execution ID' },
+                incompleteExecutionId: {
+                    type: 'string',
+                    pattern: UUID_DASHES_OPTIONAL_PATTERN,
+                    description: 'The incomplete execution ID',
+                },
                 executionId: {
                     type: 'string',
+                    pattern: UUID_DASHES_OPTIONAL_PATTERN,
                     description:
                         "The execution ID from the incomplete execution record (see executions_list-for-incomp-exec) — may be UUID-formatted with dashes (e.g. '55602700-e840-45bf-b18c-0aef214dd967'), unlike scenario execution IDs",
                 },
@@ -348,6 +361,7 @@ export const tools: MakeTool[] = [
                 scenarioId: { type: 'number', description: 'The scenario ID the execution belongs to' },
                 executionId: {
                     type: 'string',
+                    pattern: EXECUTION_ID_PATTERN,
                     description:
                         "The execution ID to search in — a 32-character lowercase hex string (e.g. 'a07e16f2ad134bf49cf83a00aa95c0a5')",
                 },

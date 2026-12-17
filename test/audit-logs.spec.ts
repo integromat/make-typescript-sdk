@@ -84,6 +84,52 @@ describe('Endpoints: AuditLogs', () => {
         expect(result).toStrictEqual(auditLogsGetMock);
     });
 
+    it('Should get audit log detail by a uuid without hyphens', async () => {
+        mockFetch('GET https://make.local/api/v2/audit-logs/v2/3/c37c729235cd4dc4911321b23beaea7d', auditLogsGetMock);
+
+        const result = await make.auditLogs.get(3, 'c37c729235cd4dc4911321b23beaea7d');
+        expect(result).toStrictEqual(auditLogsGetMock);
+    });
+
+    it.each([
+        '../../users/lookup-by-ids?ids[]=1',
+        '..',
+        '.',
+        '%2e%2e',
+        '%2E%2E/%2E%2E/data-store-definitions',
+        'c37c7292-35cd-4dc4-9113-21b23beaea7d/../../../data-store-definitions',
+        'c37c7292-35cd-4dc4-9113-21b23beaea7d?organizationId=1',
+        'c37c7292-35cd-4dc4-9113-21b23beaea7d#',
+        'c37c7292-35cd-4dc4-9113-21b23beaea7d%2f..',
+        'c37c7292-35cd-4dc4-9113-21b23beaea7d\\..',
+        'c37c7292-35cd-4dc4-9113-21b23beaea7d\n',
+        ' c37c7292-35cd-4dc4-9113-21b23beaea7d',
+        'c37c7292-35cd-4dc4-9113-21b23beaea7',
+        'c37c7292-35cd-4dc4-9113-21b23beaea7d0',
+        '',
+    ])('Should reject a malformed uuid %j without sending a request', async uuid => {
+        fetchMock.resetMocks();
+
+        await expect(make.auditLogs.get(3, uuid)).rejects.toThrow(
+            new TypeError('`uuid` must be an audit log UUID: 32 hexadecimal digits, hyphens optional'),
+        );
+        expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it('Should reject a non-string uuid without sending a request', async () => {
+        fetchMock.resetMocks();
+        let calls = 0;
+        // Would pass a one-off format check, then turn into a traversal when it is put into the path.
+        const shifty = {
+            toString: () => (calls++ === 0 ? 'c37c7292-35cd-4dc4-9113-21b23beaea7d' : '../../users/lookup-by-ids'),
+        };
+
+        await expect(make.auditLogs.get(3, shifty as unknown as string)).rejects.toThrow(
+            new TypeError('`uuid` must be an audit log UUID: 32 hexadecimal digits, hyphens optional'),
+        );
+        expect(fetchMock).not.toHaveBeenCalled();
+    });
+
     it('Should get organization audit log filters', async () => {
         mockFetch('GET https://make.local/api/v2/audit-logs/v2/organization/3/filters', auditLogsFiltersMock);
 

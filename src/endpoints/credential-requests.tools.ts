@@ -2,6 +2,18 @@ import type { Make } from '../make.js';
 import type { MakeTool } from '../tools.js';
 import type { CredentialSelection } from './credential-requests.js';
 
+/**
+ * An identifier of an undocumented format, kept to one path segment: no `/`, `\`, `?`, `#`, `%` or control characters,
+ * no leading or trailing spaces, and not `.` or `..` (while still permitting `...` and internal spaces). Runs in linear time.
+ */
+const SAFE_SEGMENT = String.raw`(?:[^./\\?#%\x00-\x20\x7f][^/\\?#%\x00-\x20\x7f]*|\.[^./\\?#%\x00-\x20\x7f][^/\\?#%\x00-\x20\x7f]*|\.\.[^/\\?#%\x00-\x20\x7f]+|\.{1,2}\x20+[^/\\?#%\x00-\x20\x7f]+)(?:\x20+[^/\\?#%\x00-\x20\x7f]+)*`;
+
+/** One safe path segment, see {@link SAFE_SEGMENT}. */
+const PATH_SEGMENT_PATTERN = `^${SAFE_SEGMENT}$`;
+
+/** App slug, matching the Make API's route (the SDK encodes the `app#` prefix). */
+const CREDENTIAL_REQUEST_APP_NAME_PATTERN = '^(?:app#)?[a-z][0-9a-z-]+[0-9a-z]$';
+
 export const tools: MakeTool[] = [
     {
         name: 'credential-requests_list',
@@ -68,7 +80,11 @@ export const tools: MakeTool[] = [
         inputSchema: {
             type: 'object',
             properties: {
-                requestId: { type: 'string', description: 'The credential request ID to get details for' },
+                requestId: {
+                    type: 'string',
+                    pattern: PATH_SEGMENT_PATTERN,
+                    description: 'The credential request ID to get details for',
+                },
             },
             required: ['requestId'],
         },
@@ -98,6 +114,7 @@ export const tools: MakeTool[] = [
             properties: {
                 requestId: {
                     type: 'string',
+                    pattern: PATH_SEGMENT_PATTERN,
                     description:
                         'The credential request ID to delete — the string ID returned by credential-requests_create or credential-requests_list. NOT a numeric connectionId; to delete a connection use connections_delete.',
                 },
@@ -131,7 +148,11 @@ export const tools: MakeTool[] = [
         inputSchema: {
             type: 'object',
             properties: {
-                credentialId: { type: 'string', description: 'The credential ID to decline' },
+                credentialId: {
+                    type: 'string',
+                    pattern: PATH_SEGMENT_PATTERN,
+                    description: 'The credential ID to decline',
+                },
                 reason: { type: 'string', description: 'Optional reason for declining' },
             },
             required: ['credentialId'],
@@ -162,7 +183,11 @@ export const tools: MakeTool[] = [
         inputSchema: {
             type: 'object',
             properties: {
-                credentialId: { type: 'string', description: 'The credential ID to delete' },
+                credentialId: {
+                    type: 'string',
+                    pattern: PATH_SEGMENT_PATTERN,
+                    description: 'The credential ID to delete',
+                },
             },
             required: ['credentialId'],
         },
@@ -502,6 +527,7 @@ export const tools: MakeTool[] = [
             properties: {
                 appName: {
                     type: 'string',
+                    pattern: CREDENTIAL_REQUEST_APP_NAME_PATTERN,
                     description:
                         'App name (e.g. `slack`). For custom/SDK apps, prefix with `app#` (e.g. `app#my-custom-app`).',
                 },

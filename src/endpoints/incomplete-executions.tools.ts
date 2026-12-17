@@ -1,6 +1,10 @@
 import type { Make } from '../make.js';
 import type { MakeTool } from '../tools.js';
 
+/** A UUID with or without its dashes, so 32 hex digits pass too. */
+const UUID_DASHES_OPTIONAL_PATTERN =
+    '^[0-9a-fA-F]{8}-?[0-9a-fA-F]{4}-?[0-9a-fA-F]{4}-?[0-9a-fA-F]{4}-?[0-9a-fA-F]{12}$';
+
 export const tools: MakeTool[] = [
     {
         name: 'incomplete-executions_list',
@@ -44,7 +48,11 @@ export const tools: MakeTool[] = [
         inputSchema: {
             type: 'object',
             properties: {
-                incompleteExecutionId: { type: 'string', description: 'The incomplete execution ID to retrieve' },
+                incompleteExecutionId: {
+                    type: 'string',
+                    pattern: UUID_DASHES_OPTIONAL_PATTERN,
+                    description: 'The incomplete execution ID to retrieve',
+                },
             },
             required: ['incompleteExecutionId'],
         },

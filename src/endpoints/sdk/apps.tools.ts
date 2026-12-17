@@ -2,6 +2,9 @@ import type { Make } from '../../make.js';
 import type { JSONValue } from '../../types.js';
 import type { MakeTool } from '../../tools.js';
 
+/** The Make API's `:app`, `:connection` and `:webhook` route parameters of the SDK app routes. */
+const APP_NAME_PATTERN = '^[a-z][0-9a-z-]+[0-9a-z]$';
+
 export const tools: MakeTool[] = [
     {
         name: 'sdk-apps_list',
@@ -41,7 +44,7 @@ export const tools: MakeTool[] = [
         inputSchema: {
             type: 'object',
             properties: {
-                name: { type: 'string', description: 'The name of the app' },
+                name: { type: 'string', pattern: APP_NAME_PATTERN, description: 'The name of the app' },
                 version: { type: 'number', description: 'The version of the app' },
             },
             required: ['name', 'version'],
@@ -126,7 +129,7 @@ export const tools: MakeTool[] = [
         inputSchema: {
             type: 'object',
             properties: {
-                name: { type: 'string', description: 'The name of the app' },
+                name: { type: 'string', pattern: APP_NAME_PATTERN, description: 'The name of the app' },
                 version: { type: 'number', description: 'The version of the app' },
                 label: { type: 'string', description: 'The label of the app visible in the scenario builder' },
                 description: { type: 'string', description: 'The description of the app' },
@@ -175,7 +178,7 @@ export const tools: MakeTool[] = [
         inputSchema: {
             type: 'object',
             properties: {
-                name: { type: 'string', description: 'The name of the app' },
+                name: { type: 'string', pattern: APP_NAME_PATTERN, description: 'The name of the app' },
                 version: { type: 'number', description: 'The version of the app' },
             },
             required: ['name', 'version'],
@@ -202,7 +205,7 @@ export const tools: MakeTool[] = [
         inputSchema: {
             type: 'object',
             properties: {
-                name: { type: 'string', description: 'The name of the app' },
+                name: { type: 'string', pattern: APP_NAME_PATTERN, description: 'The name of the app' },
                 version: { type: 'number', description: 'The version of the app' },
                 section: {
                     type: 'string',
@@ -237,7 +240,7 @@ export const tools: MakeTool[] = [
         inputSchema: {
             type: 'object',
             properties: {
-                name: { type: 'string', description: 'The name of the app' },
+                name: { type: 'string', pattern: APP_NAME_PATTERN, description: 'The name of the app' },
                 version: { type: 'number', description: 'The version of the app' },
                 section: {
                     type: 'string',
@@ -278,7 +281,7 @@ export const tools: MakeTool[] = [
         inputSchema: {
             type: 'object',
             properties: {
-                name: { type: 'string', description: 'The name of the app' },
+                name: { type: 'string', pattern: APP_NAME_PATTERN, description: 'The name of the app' },
                 version: { type: 'number', description: 'The version of the app' },
             },
             required: ['name', 'version'],
@@ -305,7 +308,7 @@ export const tools: MakeTool[] = [
         inputSchema: {
             type: 'object',
             properties: {
-                name: { type: 'string', description: 'The name of the app' },
+                name: { type: 'string', pattern: APP_NAME_PATTERN, description: 'The name of the app' },
                 version: { type: 'number', description: 'The version of the app' },
                 docs: { type: 'string', description: 'The documentation content in markdown format' },
             },
@@ -333,7 +336,7 @@ export const tools: MakeTool[] = [
         inputSchema: {
             type: 'object',
             properties: {
-                name: { type: 'string', description: 'The name of the app' },
+                name: { type: 'string', pattern: APP_NAME_PATTERN, description: 'The name of the app' },
                 version: { type: 'number', description: 'The version of the app' },
             },
             required: ['name', 'version'],
@@ -360,7 +363,7 @@ export const tools: MakeTool[] = [
         inputSchema: {
             type: 'object',
             properties: {
-                name: { type: 'string', description: 'The name of the app' },
+                name: { type: 'string', pattern: APP_NAME_PATTERN, description: 'The name of the app' },
                 version: { type: 'number', description: 'The version of the app' },
                 dataBase64: { type: 'string', description: 'Base64-encoded 512x512 PNG icon data to upload' },
             },
@@ -388,7 +391,7 @@ export const tools: MakeTool[] = [
         inputSchema: {
             type: 'object',
             properties: {
-                name: { type: 'string', description: 'The name of the app' },
+                name: { type: 'string', pattern: APP_NAME_PATTERN, description: 'The name of the app' },
                 version: { type: 'number', description: 'The version of the app' },
                 size: { type: 'number', description: 'Icon size to download', default: 512 },
             },
@@ -417,7 +420,7 @@ export const tools: MakeTool[] = [
         inputSchema: {
             type: 'object',
             properties: {
-                name: { type: 'string', description: 'The name of the app' },
+                name: { type: 'string', pattern: APP_NAME_PATTERN, description: 'The name of the app' },
                 version: { type: 'number', description: 'The version of the app' },
             },
             required: ['name', 'version'],
@@ -445,7 +448,7 @@ export const tools: MakeTool[] = [
         inputSchema: {
             type: 'object',
             properties: {
-                name: { type: 'string', description: 'The name of the app' },
+                name: { type: 'string', pattern: APP_NAME_PATTERN, description: 'The name of the app' },
                 version: { type: 'number', description: 'The version of the app' },
             },
             required: ['name', 'version'],
@@ -473,7 +476,7 @@ export const tools: MakeTool[] = [
         inputSchema: {
             type: 'object',
             properties: {
-                name: { type: 'string', description: 'The name of the app' },
+                name: { type: 'string', pattern: APP_NAME_PATTERN, description: 'The name of the app' },
                 version: { type: 'number', description: 'The version of the app' },
                 common: { type: 'object', description: 'The common data to set' },
             },

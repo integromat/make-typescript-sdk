@@ -42,10 +42,16 @@ describe('MCP tools: executions', () => {
     });
 
     it('Should execute executions_list-for-incomp-exec with a limit', async () => {
-        mockFetch('GET https://make.local/api/v2/dlqs/123456/logs?pg%5Blimit%5D=10', executionsDlqListMock);
+        mockFetch(
+            'GET https://make.local/api/v2/dlqs/a07e16f2ad134bf49cf83a00aa95c0a5/logs?pg%5Blimit%5D=10',
+            executionsDlqListMock,
+        );
 
         const tool = getTool('executions_list-for-incomp-exec');
-        const result = await tool.execute(make, { incompleteExecutionId: '123456', limit: 10 });
+        const result = await tool.execute(make, {
+            incompleteExecutionId: 'a07e16f2ad134bf49cf83a00aa95c0a5',
+            limit: 10,
+        });
 
         expect(result).toStrictEqual(executionsDlqListMock.dlqLogs);
     });
